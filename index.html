@@ -13,9 +13,9 @@
   <meta property="og:type" content="article">
   <link rel="icon" href="assets/ghost.svg">
   <link rel="preload" href="assets/fonts/NotoSerifDisplay-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=preview1">
+  <link rel="stylesheet" href="style.css?v=preview2">
   <script defer src="curves.js"></script>
-  <script defer src="app.js?v=preview1"></script>
+  <script defer src="app.js?v=preview2"></script>
 </head>
 <body id="overview">
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -47,8 +47,8 @@
       <div class="wrap hero">
         <img class="art" src="assets/infocom-art.webp" width="1700" height="663" alt="">
         <div class="conf"><img src="assets/infocom.svg" width="1344" height="190" alt="IEEE INFOCOM"> 2027</div>
-        <h1 id="title">Hunting <em>Phantom Surges:</em>
-          <span class="subtitle">Toward Stable Training in Decentralized Federated Learning</span>
+        <h1 id="title"><span data-zh="追踪">Hunting </span><em data-zh="幽灵突变：">Phantom Surges:</em>
+          <span class="subtitle" data-zh="迈向去中心化联邦学习的稳定训练">Toward Stable Training in Decentralized Federated Learning</span>
         </h1>
         <div class="byline">
           <div class="authors"><a href="#tiankuo">Tiankuo Wang</a> <span data-zh="与">and</span> <a href="#jie">Jie Wang<sup>*</sup></a></div>
@@ -60,12 +60,12 @@
       <div class="wrap intro">
         <img class="trio" src="assets/trio.svg" width="826" height="348" alt="">
         <div class="takeaway">
-          <p data-zh="GAF–ELR 衡量每个客户端的梯度跟踪量沿全局梯度方向产生的步长。"><b>GAF–ELR</b> measures each tracker’s step along the global gradient.</p>
-          <p data-zh="我们将集中式稳定性边缘理论拓展至去中心化网络，分析拓扑如何约束步长。">We extend centralized <b>Edge of Stability</b> theory to bound step sizes by topology.</p>
+          <p data-zh="GAF–ELR 衡量各客户端的梯度跟踪量在全局梯度方向上产生的步长。"><b>GAF–ELR</b> measures each tracker’s step along the global gradient.</p>
+          <p data-zh="我们把集中式训练的稳定性边缘理论推广到去中心化网络，分析网络拓扑如何约束步长。">We extend centralized <b>Edge of Stability</b> theory to bound step sizes by topology.</p>
         </div>
         <div class="actions">
           <a class="btn primary" href="#paper" aria-describedby="version"><svg><use href="#doc"/></svg><span data-zh="预览论文">Preview paper</span><svg class="down"><use href="#up"/></svg></a>
-          <button class="btn" id="cite" aria-haspopup="dialog"><svg><use href="#quote"/></svg>BibTeX</button>
+          <button class="btn" id="cite" aria-haspopup="dialog"><svg><use href="#quote"/></svg><span data-zh="引用">BibTeX</span></button>
         </div>
       </div>
     </div>
@@ -97,9 +97,9 @@
           </svg>
           <input type="range" min="1" max="600" value="483" id="iteration" aria-label="Inspect a training iteration">
         </div>
-        <div class="axis" data-zh="训练迭代次数（每 2 次采样）">Training iteration (downsampled by 2)</div>
+        <div class="axis" data-zh="训练迭代次数（每两次迭代取一个点）">Training iteration (downsampled by 2)</div>
         <div id="reading" aria-live="off"></div>
-        <p class="chart-note" data-zh="图 1 中的平均测试准确率，数值由原图曲线近似读取。">Average test accuracy, approximated from the curves in Fig. 1.</p>
+        <p class="chart-note" data-zh="平均测试准确率根据论文图 1 中的曲线估算。">Average test accuracy, approximated from the curves in Fig. 1.</p>
       </figure>
         <div class="summary">
           <p data-zh="我们用梯度对齐因子衡量每个客户端的梯度跟踪量在全局梯度方向上的投影，进而估计有效学习率。对于确定性 AB-GT，在论文假设下，我们推导了与网络拓扑有关的局部稳定性充分条件。">A client’s gradient tracker can amplify its step along the global gradient. We use the gradient alignment factor to estimate that effective learning rate. For deterministic AB-GT, we derive a topology-dependent sufficient condition for local stability.</p>
@@ -133,11 +133,11 @@
       <div class="kicker"><span>3</span><span data-zh="论文">Paper</span></div>
       <div class="paper-heading">
         <h2 id="paper-title" data-zh="论文预览">Paper preview</h2>
-        <span id="version" data-zh="全文将于 IEEE INFOCOM 2027 会议结束后开放查看。">The full paper will be available after IEEE INFOCOM 2027.</span>
+        <span id="version" data-zh="IEEE INFOCOM 2027 开幕时开放全文。">The full paper will be available when IEEE INFOCOM 2027 begins.</span>
       </div>
       <div id="reader" role="region" tabindex="0" aria-label="One-page paper preview">
-        <div class="pdf-page" data-page="1" role="img" aria-label="Hunting Phantom Surges · Abstract and Figure 1">
-          <img src="assets/preview.webp" alt="" width="1836" height="2376" loading="lazy" draggable="false">
+        <div class="pdf-page" data-page="1" role="img" aria-label="Hunting Phantom Surges · First-page preview">
+          <img src="assets/preview.webp?v=preview2" alt="" width="1836" height="2376" loading="lazy" draggable="false">
         </div>
       </div>
     </section>

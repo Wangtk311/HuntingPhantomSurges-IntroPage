@@ -113,6 +113,12 @@ slider.onpointermove=event=>{
 const englishCopy = new Map($$('[data-zh]').map(el=>[el, Array.from(el.childNodes)]));
 function setLanguage(code) {
   document.documentElement.lang=code;
+  document.title = local('Hunting Phantom Surges · IEEE INFOCOM 2027','追踪幽灵突变：迈向去中心化联邦学习的稳定训练 · IEEE INFOCOM 2027');
+  $('nav').setAttribute('aria-label',local('Sections','页面导航'));
+  $('#plot').setAttribute('aria-label',local('Average test accuracy versus training iteration','平均测试准确率随训练迭代次数的变化'));
+  $('#viewer').setAttribute('aria-label',local('Graduation portrait at Tongji University','同济大学毕业照'));
+  $$('.brand img, footer img').forEach(img=>img.alt=local('School of Computer Science and Technology, Tongji University','同济大学计算机科学与技术学院'));
+  $$('#photo img, #viewer img').forEach(img=>img.alt=local('Graduation portrait beside the Tongji University stone and red flowers','同济大学校名石和红花旁的毕业照'));
   englishCopy.forEach((nodes,el)=>{
     if (zh()) el.textContent=el.dataset.zh;
     else el.replaceChildren(...nodes);
@@ -121,7 +127,7 @@ function setLanguage(code) {
   $('#language').setAttribute('aria-label',local('切换到中文','Switch to English'));
   $('#photo').setAttribute('aria-label',local('View full photo at Tongji University','查看同济大学校园照'));
   $('#reader').setAttribute('aria-label',local('One-page paper preview','论文预览，共一页'));
-  $('.pdf-page').setAttribute('aria-label',local('Hunting Phantom Surges · Abstract and Figure 1','Hunting Phantom Surges · 摘要与图 1'));
+  $('.pdf-page').setAttribute('aria-label',local('Hunting Phantom Surges · First-page preview','追踪幽灵突变 · 论文首页预览'));
   $$('.dismiss').forEach(el=>el.setAttribute('aria-label',local('Close','关闭')));
   $$('.copy').forEach(el=>{
     const name=$('h3',el.closest('.person')).textContent;
@@ -147,7 +153,7 @@ async function renderPreview() {
   const sheet = $('.pdf-page');
   const pdfjs = await import('./assets/pdfjs/pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('assets/pdfjs/pdf.worker.min.mjs',document.baseURI).href;
-  const task = pdfjs.getDocument({url:'paper.pdf?v=preview1', isEvalSupported:false, useWasm:false});
+  const task = pdfjs.getDocument({url:'paper.pdf?v=preview2', isEvalSupported:false, useWasm:false});
   try {
     const pdf = await task.promise;
     if (pdf.numPages !== 1) return;

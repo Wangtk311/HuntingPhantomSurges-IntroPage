@@ -219,3 +219,12 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
 @media(prefers-reduced-motion:reduce){
  :root{scroll-behavior:auto}*{animation:none!important;transition:none!important}
 }
+
+html:lang(zh-CN) h1{font-family:'Noto Serif CJK SC','Songti SC',SimSun,serif;letter-spacing:.015em;line-height:1.24}
+html:lang(zh-CN) h1 em{font-style:normal}
+html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
+@media(max-width:660px){
+ html:lang(zh-CN) h1{font-size:8.6vw} html:lang(zh-CN) h1 em{display:inline}
+ html:lang(zh-CN) .subtitle{font-size:clamp(17px,5.5vw,28px)}
+ html:lang(zh-CN) .takeaway{font-size:16px}
+}
