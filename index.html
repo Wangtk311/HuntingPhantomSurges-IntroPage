@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hunting Phantom Surges · IEEE INFOCOM 2027</title>
+  <meta name="description" content="How network topology affects training stability in decentralized federated learning. A paper by Tiankuo Wang and Jie Wang, Tongji University.">
+  <meta name="theme-color" content="#052a53">
+  <meta property="og:title" content="Hunting Phantom Surges · IEEE INFOCOM 2027">
+  <meta property="og:description" content="Toward Stable Training in Decentralized Federated Learning · Tiankuo Wang and Jie Wang">
+  <meta property="og:image" content="https://wangtk311.github.io/infocom2027/assets/infocom-art.webp">
+  <meta property="og:url" content="https://wangtk311.github.io/infocom2027/">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="assets/ghost.svg">
+  <link rel="preload" href="assets/fonts/NotoSerifDisplay-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=preview1">
+  <script defer src="curves.js"></script>
+  <script defer src="app.js?v=preview1"></script>
+</head>
+<body id="overview">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M4 4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 2v6h6M8 12h8m-8 4h6"/></symbol>
+    <symbol id="quote" viewBox="0 0 24 24"><path d="M10 5v6c0 5-2.4 7.5-7 8.5v-3c2.4-.7 3.5-2 3.5-4H3V5Zm11 0v6c0 5-2.4 7.5-7 8.5v-3c2.4-.7 3.5-2 3.5-4H14V5Z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1 0-1.5-.5-1.5-1.5V5A2.5 2.5 0 0 1 5 2.5h9.5C15.5 2.5 16 3 16 4"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M3 16v4h18v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="#overview"><img src="assets/cstj.png" width="717" height="74" alt="School of Computer Science and Technology, Tongji University"></a>
+      <nav aria-label="Sections">
+        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+        <a href="#paper" data-zh="论文">Paper</a>
+        <a href="#contact" data-zh="联系作者">Contact</a>
+      </nav>
+      <button id="language" type="button" aria-label="切换到中文"><svg><use href="#globe"/></svg><span>中文</span></button>
+    </div>
+  </header>
+  <main>
+    <section class="mast" aria-labelledby="title">
+      <div class="wrap hero">
+        <img class="art" src="assets/infocom-art.webp" width="1700" height="663" alt="">
+        <div class="conf"><img src="assets/infocom.svg" width="1344" height="190" alt="IEEE INFOCOM"> 2027</div>
+        <h1 id="title">Hunting <em>Phantom Surges:</em>
+          <span class="subtitle">Toward Stable Training in Decentralized Federated Learning</span>
+        </h1>
+        <div class="byline">
+          <div class="authors"><a href="#tiankuo">Tiankuo Wang</a> <span data-zh="与">and</span> <a href="#jie">Jie Wang<sup>*</sup></a></div>
+          <span class="affiliation" data-zh="同济大学计算机科学与技术学院 · 中国上海">School of Computer Science and Technology, Tongji&nbsp;University, Shanghai, China</span>
+        </div>
+      </div>
+    </section>
+    <div class="band">
+      <div class="wrap intro">
+        <img class="trio" src="assets/trio.svg" width="826" height="348" alt="">
+        <div class="takeaway">
+          <p data-zh="GAF–ELR 衡量每个客户端的梯度跟踪量沿全局梯度方向产生的步长。"><b>GAF–ELR</b> measures each tracker’s step along the global gradient.</p>
+          <p data-zh="我们将集中式稳定性边缘理论拓展至去中心化网络，分析拓扑如何约束步长。">We extend centralized <b>Edge of Stability</b> theory to bound step sizes by topology.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="#paper" aria-describedby="version"><svg><use href="#doc"/></svg><span data-zh="预览论文">Preview paper</span><svg class="down"><use href="#up"/></svg></a>
+          <button class="btn" id="cite" aria-haspopup="dialog"><svg><use href="#quote"/></svg>BibTeX</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap columns">
+      <section class="overview" id="abstract" aria-labelledby="abstract-title">
+        <div class="kicker"><span>1</span><span data-zh="研究概览">Overview</span></div>
+        <h2 id="abstract-title" data-zh="相同步长，两种结果">One step size, two outcomes</h2>
+        <div class="summary">
+          <p data-zh="在同一学习率下，星形网络的测试准确率一度跌至约 54%，而环形网络维持在约 97%。我们将训练看似收敛后，准确率突然下跌又恢复的现象称为「幽灵突变」。">At the same learning rate, test accuracy on a star network suddenly drops to about 54% while a ring stays near 97%. We call this sharp dip and recovery after apparent convergence a <em>phantom surge</em>.</p>
+        </div>
+      <figure>
+        <figcaption><span class="fig-no" data-zh="图 1">FIG. 1</span><span data-zh="不同网络拓扑下的测试准确率">Test accuracy by topology</span></figcaption>
+        <div id="legend" role="group" aria-label="Show or hide curves">
+          <button aria-pressed="true" data-zh="星形">Star</button>
+          <button aria-pressed="true" data-zh="环形">Ring</button>
+          <button aria-pressed="false" data-zh="星形 + 动量">Star + momentum</button>
+          <button aria-pressed="false" data-zh="星形 + 更大学习率">Star + larger LR</button>
+        </div>
+        <div class="plot-area">
+          <svg id="plot" role="img" aria-label="Average test accuracy versus training iteration" viewBox="0 0 550 214">
+            <defs><clipPath id="plotclip"><rect x="47" y="5" width="485" height="181"/></clipPath></defs>
+            <g class="grid">
+              <path d="M47 17H532M47 71H532M47 125H532M47 179H532"/>
+              <g text-anchor="end"><text x="39" y="22">100%</text><text x="39" y="76">80%</text><text x="39" y="130">60%</text><text x="39" y="184">40%</text></g>
+              <g text-anchor="middle"><text x="47" y="205">0</text><text x="128" y="205">100</text><text x="209" y="205">200</text><text x="290" y="205">300</text><text x="370" y="205">400</text><text x="451" y="205">500</text><text x="532" y="205">600</text></g>
+            </g>
+            <g id="series" clip-path="url(#plotclip)"></g>
+            <g id="inspection"></g>
+          </svg>
+          <input type="range" min="1" max="600" value="483" id="iteration" aria-label="Inspect a training iteration">
+        </div>
+        <div class="axis" data-zh="训练迭代次数（每 2 次采样）">Training iteration (downsampled by 2)</div>
+        <div id="reading" aria-live="off"></div>
+        <p class="chart-note" data-zh="图 1 中的平均测试准确率，数值由原图曲线近似读取。">Average test accuracy, approximated from the curves in Fig. 1.</p>
+      </figure>
+        <div class="summary">
+          <p data-zh="我们用梯度对齐因子衡量每个客户端的梯度跟踪量在全局梯度方向上的投影，进而估计有效学习率。对于确定性 AB-GT，在论文假设下，我们推导了与网络拓扑有关的局部稳定性充分条件。">A client’s gradient tracker can amplify its step along the global gradient. We use the gradient alignment factor to estimate that effective learning rate. For deterministic AB-GT, we derive a topology-dependent sufficient condition for local stability.</p>
+        </div>
+      </section>
+      <section id="contact" aria-labelledby="contact-title">
+        <div class="kicker"><span>2</span><span data-zh="联系方式">Contact</span></div>
+        <h2 id="contact-title" data-zh="联系作者">Contact the authors</h2>
+      <button class="portrait" id="photo" aria-haspopup="dialog" aria-label="View full photo at Tongji University">
+        <img src="assets/tongji-1500.webp" srcset="assets/tongji-900.webp 900w, assets/tongji-1500.webp 1500w, assets/tongji-2400.webp 2400w" sizes="(max-width: 800px) 94vw, (max-width: 1400px) 60vw, 810px" width="1500" height="1000" alt="Graduation portrait beside the Tongji University stone and red flowers" fetchpriority="high">
+        <span class="place"><svg><use href="#pin"/></svg><span data-zh="上海 · 同济大学">Tongji University, Shanghai</span></span>
+        <span class="zoom"><svg><use href="#zoom"/></svg></span>
+      </button>
+        <div class="contacts">
+        <div class="person" id="tiankuo">
+          <span class="role" data-zh="第一作者">First author</span>
+          <h3>Tiankuo Wang</h3>
+          <div class="email"><a href="mailto:2634164@tongji.edu.cn"><svg><use href="#mail"/></svg>2634164@tongji.edu.cn</a><button class="copy" aria-label="Copy Tiankuo Wang’s email"><svg><use href="#copy"/></svg></button></div>
+          <a class="orcid" href="https://orcid.org/0009-0004-5500-505X" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
+        </div>
+        <div class="person" id="jie">
+          <span class="role" data-zh="* 通讯作者">* Corresponding author</span>
+          <h3>Jie Wang</h3>
+          <div class="email"><a href="mailto:wangjie_tongji@tongji.edu.cn"><svg><use href="#mail"/></svg>wangjie_tongji@tongji.edu.cn</a><button class="copy" aria-label="Copy Jie Wang’s email"><svg><use href="#copy"/></svg></button></div>
+          <a class="orcid" href="https://orcid.org/0000-0002-3249-9219" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
+        </div>
+        </div>
+      </section>
+    </div>
+    <section class="wrap paper" id="paper" aria-labelledby="paper-title">
+      <div class="kicker"><span>3</span><span data-zh="论文">Paper</span></div>
+      <div class="paper-heading">
+        <h2 id="paper-title" data-zh="论文预览">Paper preview</h2>
+        <span id="version" data-zh="全文将于 IEEE INFOCOM 2027 会议结束后开放查看。">The full paper will be available after IEEE INFOCOM 2027.</span>
+      </div>
+      <div id="reader" role="region" tabindex="0" aria-label="One-page paper preview">
+        <div class="pdf-page" data-page="1" role="img" aria-label="Hunting Phantom Surges · Abstract and Figure 1">
+          <img src="assets/preview.webp" alt="" width="1836" height="2376" loading="lazy" draggable="false">
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><img src="assets/cstj.png" width="717" height="74" alt="School of Computer Science and Technology, Tongji University"><a href="#overview"><span data-zh="返回顶部">Back to top</span><svg><use href="#up"/></svg></a></div></footer>
+  <dialog id="citation" aria-labelledby="citation-title">
+    <button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="citation-title" data-zh="引用论文">Cite this paper</h2>
+    <pre tabindex="0" id="bib">@inproceedings{wang2027hunting,
+  title = {Hunting Phantom Surges: Toward Stable Training in Decentralized Federated Learning},
+  author = {Wang, Tiankuo and Wang, Jie},
+  booktitle = {IEEE INFOCOM 2027},
+  year = {2027}
+}</pre>
+    <div class="actions">
+      <button class="btn primary" id="copybib"><svg><use href="#copy"/></svg><span data-zh="复制 BibTeX">Copy BibTeX</span></button>
+      <a class="btn" download="wang2027hunting.bib" id="downloadbib"><svg><use href="#save"/></svg>.bib</a>
+    </div>
+  </dialog>
+  <dialog id="viewer" aria-label="Graduation portrait at Tongji University">
+    <button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <img alt="Graduation portrait at Tongji University in Shanghai" width="2400" height="1600">
+  </dialog>
+  <div id="message" role="status"></div>
+</body>
+</html>
