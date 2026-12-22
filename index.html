@@ -95,8 +95,18 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 .fig-no{font-size:13px;letter-spacing:.04em;border-right:1px solid var(--line);padding-right:14px;white-space:nowrap}
 #fig1{container-type:inline-size;scroll-margin-top:20px}
 .play-help{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:1.35;color:var(--muted);margin:7px 0 5px}
-#compare{display:flex;align-items:center;gap:5px;flex-shrink:0;color:var(--teal);font-weight:700;min-height:34px}
-#compare:hover,#compare[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+.plot-actions,.plot-actions button{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.plot-actions button{color:var(--teal);font-weight:700;min-height:38px}
+.plot-actions button:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+.plot-actions button:disabled{cursor:default;color:#75858d}
+.plot-actions button+button{margin-left:6px;padding-left:11px;position:relative}
+.plot-actions button+button:before{content:"";position:absolute;left:0;width:1px;height:15px;background:var(--line)}
+@container (max-width:460px){
+ .play-help{font-size:12px}
+ #reset-plot span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #reset-plot{margin-left:2px;padding-inline:8px 4px}
+ #reset-plot svg{width:18px;height:18px}
+}
 [data-series="1"]{--series:#007973}
 [data-series="0"]{--series:#c1431d}
 [data-series="2"]{--series:#7946a2}
@@ -107,7 +117,8 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 #legend button[data-mode="playing"]:before{clip-path:none;background:linear-gradient(90deg,currentColor 35%,transparent 35% 65%,currentColor 65%)}
 #legend button[data-mode="replay"]:before{content:"↻";font:700 19px/1 sans-serif;clip-path:none;width:auto;height:auto;background:none}
 
-#legend button[aria-pressed=true]{background:var(--series);border-color:var(--series);color:white}
+#legend button[aria-pressed=true]{border-color:var(--series);background:color-mix(in srgb,var(--series) 7%,white)}
+#legend button[data-mode="playing"],#legend button[data-mode="paused"]{background:var(--series);border-color:var(--series);color:white}
 #legend button:active{transform:scale(.98)}
 @media(hover:hover){#legend button:hover{border-color:var(--series);box-shadow:0 2px 6px #0b355315}}
 @container (min-width:500px){
@@ -125,8 +136,9 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 .grid path{stroke:#d6dde1;stroke-dasharray:4 4;fill:none}
 #series path{stroke:var(--series);fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 #series path[data-series="1"]{stroke-dasharray:8 4;stroke-width:3}
-#series path.reference{opacity:.64;stroke-width:2.3}
-#series path.featured{stroke-width:3.5;clip-path:url(#drawclip)}
+#series path.reference{opacity:.82;stroke-width:2.5}
+#series path.featured{stroke-width:3.3;clip-path:url(#drawclip)}
+#strike{fill:none;stroke:#fff9d6;stroke-width:1.65;stroke-linejoin:round}
 #inspection line{stroke:#65707b;stroke-dasharray:4 4}
 #inspection circle,#low circle{fill:var(--series);stroke:#fff;stroke-width:2}
 #beacon{fill-opacity:.18;stroke:none!important}
@@ -135,9 +147,11 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 #low path{stroke:var(--series);stroke-width:1.4;fill:none}
 #low text{font:600 15px var(--mono);fill:white}
 #iteration{opacity:0;position:absolute;inset:0 auto 0 7%;width:91.2%;height:100%;cursor:crosshair;margin:0;touch-action:pan-y}
+#iteration:disabled{pointer-events:none}
 .plot-area:focus-within{outline:2px solid #307fae}
 .axis,.chart-note{font-size:12px;color:var(--muted);text-align:center;margin:5px 0 0}
 #reading{display:flex;align-items:center;justify-content:center;gap:4px 15px;flex-wrap:wrap;border-top:1px solid #e2e9ec;padding-top:12px;margin-top:11px;font:500 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+#reading[hidden]{display:none}
 #step{min-width:8ch;text-align:center;color:var(--ink)}
 #reading [data-series]{color:var(--series);white-space:nowrap}
 #reading [data-series]:before{content:"";display:inline-block;background:var(--series);border-radius:50%;width:7px;height:7px;margin:0 5px 1px 0}
@@ -342,11 +356,17 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
       <figure id="fig1">
         <figcaption><span class="fig-no" data-zh="图 1">FIG. 1</span><span data-zh="不同网络拓扑下的测试准确率">Test accuracy by topology</span></figcaption>
         <div class="play-help">
-          <span id="play-hint" data-zh="依次点按下方按钮，播放四条曲线。">Tap each setting to play its curve.</span>
-          <button id="compare" type="button" aria-pressed="false" aria-controls="plot">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3v14h16M5 12l4-5 4 3 5-7M5 6l4 5 4 3 5-5"/></svg>
-            <span data-zh="对比全部">Compare all</span>
-          </button>
+          <span id="play-hint">Start with Ring, then add curves.</span>
+          <div class="plot-actions">
+            <button id="compare" type="button" aria-controls="plot">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3v14h16M5 12l4-5 4 3 5-7M5 6l4 5 4 3 5-5"/></svg>
+              <span data-zh="对比全部">Compare all</span>
+            </button>
+            <button id="reset-plot" type="button" aria-controls="plot" disabled>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3 9a7 7 0 1 1 2 6"/></svg>
+              <span data-zh="清空">Reset</span>
+            </button>
+          </div>
         </div>
         <div id="legend" role="group" aria-label="Play a training curve" aria-describedby="play-hint">
           <button type="button" data-series="1" aria-controls="plot"><span data-zh="环形">Ring</span></button>
@@ -370,9 +390,10 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             <g clip-path="url(#plotclip)">
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
               <g id="series"></g>
-              <g id="burst"></g>
+              <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
+              <g id="burst" visibility="hidden"></g>
             </g>
-            <g id="inspection">
+            <g id="inspection" visibility="hidden">
               <line y1="7" y2="185"/>
               <circle id="beacon" r="10"/>
             </g>
@@ -382,7 +403,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
               <text x="-107" y="-9" text-anchor="middle"></text>
             </g>
           </svg>
-          <input type="range" min="1" max="600" value="483" id="iteration" aria-label="Inspect a training iteration">
+          <input type="range" min="1" max="600" value="1" id="iteration" aria-label="Inspect a training iteration" disabled>
         </div>
         <div class="axis" data-zh="训练迭代次数（每两次迭代取一个点）">Training iteration (downsampled by 2)</div>
         <div id="reading" aria-live="off"><span id="step"></span></div>
@@ -522,6 +543,7 @@ $$('.copy').forEach(button => {
 // shifted or smoothed: only the conversion from elapsed time to x is nonlinear.
 function setupChart() {
   const slider=$('#iteration'), compare=$('#compare'), reveal=$('#reveal');
+  const reset=$('#reset-plot'), strike=$('#strike');
   const cursor=$('#inspection line'), beacon=$('#beacon'), low=$('#low');
   const underlay=$('#underlay'), burst=$('#burst'), status=$('#play-status');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -559,33 +581,35 @@ function setupChart() {
     $('#reading').append(item);
     return {id,button,trace,line,dot,item,caption,value,d,...cues[id]};
   });
-  const ring=settings[0], star=settings[1];
-  let active=null, visible=[ring,star], mode='overview', pos=483;
+  let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
 
-  // Acceleration, cruise, a cubic deceleration to near rest, then plunge and recovery.
-  const cruise=0.152; // iterations per millisecond
+  // Advance by iteration, not path length. The rapid vertical strokes use a
+  // short, fixed duration regardless of the size of the accuracy change.
+  const plungeMs=56, reboundMs=92;
   function timeline(s,ms) {
-    const riseMs=1850;
+    const riseMs=s.drop?600:540;
     if(ms<riseMs) {
       const u=ms/riseMs;
-      return {x:1+(s.rise-1)*(.62*u+.38*u*u),phase:'rise'};
+      return {x:1+(s.rise-1)*(.7*u+.3*u*u),phase:'rise'};
     }
     ms-=riseMs;
-    if(!s.drop) return {x:s.rise+cruise*ms,phase:'cruise'};
-    const approach=s.drop-72, travelMs=(approach-s.rise)/cruise;
+    if(!s.drop) return {x:s.rise+.4*ms,phase:'cruise'};
+    const cruise=.30, approach=s.drop-45, travelMs=(approach-s.rise)/cruise;
     if(ms<travelMs) return {x:s.rise+cruise*ms,phase:'cruise'};
     ms-=travelMs;
-    const brakeMs=3*72/cruise;
+    const brakeMs=570;
     if(ms<brakeMs) {
       const u=ms/brakeMs;
-      return {x:s.drop-72*Math.pow(1-u,3),phase:'brake',charge:u*u};
+      return {x:s.drop-45*Math.pow(1-u,3.8),phase:'brake',charge:u*u};
     }
     ms-=brakeMs;
-    if(ms<205) return {x:s.drop+(s.bottom-s.drop)*ms/205,phase:'drop',charge:1};
-    ms-=205;
-    if(ms<315) return {x:s.bottom+(s.recovered-s.bottom)*ms/315,phase:'rebound',age:ms};
-    return {x:s.recovered+cruise*(ms-315),phase:'cruise',age:ms};
+    if(ms<95) return {x:s.drop,phase:'hold',charge:1};
+    ms-=95;
+    if(ms<plungeMs) return {x:s.drop+(s.bottom-s.drop)*ms/plungeMs,phase:'drop',charge:1};
+    ms-=plungeMs;
+    if(ms<reboundMs) return {x:s.bottom+(s.recovered-s.bottom)*ms/reboundMs,phase:'rebound',age:ms};
+    return {x:s.recovered+.19*(ms-reboundMs),phase:'cruise',age:ms};
   }
 
   // One localized burst, anchored at the actual low point, with short-lived
@@ -594,21 +618,24 @@ function setupChart() {
   const wave=svg('circle',{fill:'none','stroke-width':1.7,stroke:'currentColor'},burst);
   const flash=svg('path',{d:'M0 -24 3 -4 18 0 3 4 0 24 -3 4 -18 0 -3 -4Z',fill:'#fff',stroke:'#ffb932','stroke-width':1},burst);
   const particles=Array.from({length:26},(_,i)=>{
-    const angle=i*2.39996, speed=24+(i*37%47);
+    const angle=i*2.39996, speed=26+(i*37%47);
     const color=['currentColor','#ffac21','#ffd265','currentColor'][i%4];
     const el=svg('path',{d:i%3===0?'M0 -5 1 -1 4 0 1 1 0 5 -1 1 -4 0 -1 -1Z':'M-4 0h8',
       stroke:color,fill:color,'stroke-width':i%3===0?.8:2.3,'stroke-linecap':'round'},burst);
-    return {el,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-11,life:460+(i*71%370)};
+    return {el,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-11,life:225+(i*71%218)};
   });
-  function sparks(age) {
+  function sparks(age,phase) {
+    const lit=phase==='drop'||(age!=null && age<165);
+    attr(strike,'visibility',lit?'visible':'hidden');
+    if(lit) attr(strike,'opacity',age==null ? .96 : 1-age/165);
     burst.setAttribute('visibility','hidden');
-    if(age==null || age>840 || reduced.matches) return;
+    if(age==null || age>450 || reduced.matches) return;
     attr(burst,'visibility','visible');
-    attr(glow,'r',21+age/13);
-    attr(glow,'opacity',Math.max(0,1-age/440));
-    attr(wave,'r',6+age*.104);
-    attr(wave,'opacity',Math.max(0,.8-age/565));
-    attr(flash,'transform','scale('+Math.max(0,1-age/210)+')');
+    attr(glow,'r',23+age/9);
+    attr(glow,'opacity',Math.max(0,1-age/220));
+    attr(wave,'r',6+age*.168);
+    attr(wave,'opacity',Math.max(0,.8-age/355));
+    attr(flash,'transform','scale('+Math.max(0,1.2-age/115)+')');
     for(const p of particles) {
       const t=Math.min(age/p.life,1),r=1-Math.pow(1-t,2.5);
       const x=p.vx*r;
@@ -619,9 +646,10 @@ function setupChart() {
     }
   }
 
-  function draw(x,charge=0,age=null) {
+  function draw(x,charge=0,age=null,phase='idle') {
     pos=Math.min(600,Math.max(1,x));
     const step=Math.round(pos), px=sx(pos);
+    $('#fig1').dataset.phase=phase;
     slider.value=step;
     attr(reveal,'width',(mode==='playing'||mode==='paused')?px-47:485);
     attr(cursor,'x1',px); attr(cursor,'x2',px);
@@ -641,14 +669,19 @@ function setupChart() {
       }
     }
     attr(slider,'aria-valuetext',desc.join(', '));
-    const marker=active?.bottom && ((age!=null && age>=190) || (mode==='replay' && (step===600 || step===active.bottom)));
+    const marker=active?.bottom && ((age!=null && age>=145) || (mode==='replay' && (step===600 || step===active.bottom)));
     attr(low,'visibility',marker?'visible':'hidden');
-    sparks(age);
+    sparks(age,phase);
   }
   function controls() {
     const moving=mode==='playing'||mode==='paused';
-    const all=visible.length===settings.length;
-    attr(compare,'aria-pressed',all);
+    const empty=visible.length===0;
+    reset.disabled=empty;
+    reset.title=local('Clear all curves','清空曲线');
+    compare.disabled=visible.length===settings.length && !active;
+    slider.disabled=empty;
+    $('#reading').hidden=empty;
+    attr(cursor,'visibility',empty?'hidden':'visible');
     attr(beacon,'visibility',moving?'visible':'hidden');
     attr($('#legend'),'aria-label',local('Play a training curve','播放实验曲线'));
     attr(slider,'aria-label',local('Inspect a training iteration','查看训练迭代'));
@@ -657,34 +690,43 @@ function setupChart() {
     };
     for(const s of settings) {
       const shown=visible.includes(s), chosen=s===active;
-      const state=chosen?mode:'play';
+      const state=chosen?mode:shown?'replay':'play';
       const label=(reduced.matches?local('Show','查看'):actions[state])+' '+s.button.textContent;
-      attr(s.button,'aria-pressed',chosen);
+      attr(s.button,'aria-pressed',shown);
       attr(s.button,'aria-label',label);
       s.button.title=label;
       s.button.dataset.mode=state;
       attr(s.line,'visibility',shown?'visible':'hidden');
       attr(s.dot,'visibility',shown?'visible':'hidden');
       s.line.classList.toggle('featured',chosen);
-      s.line.classList.toggle('reference',!!active&&!chosen);
+      s.line.classList.toggle('reference',moving&&!chosen);
       s.item.hidden=!shown;
       s.caption.textContent=s.button.textContent+' ≈ ';
     }
     const hints={
-      overview:local('Tap each setting to play its curve.','依次点按按钮，播放四条曲线。'),
+      empty:local('Start with Ring, then add curves.','先点环形，再逐条叠加。'),
+      overview:local('Tap a curve’s button to replay it.','点按任一按钮，重播该曲线。'),
       playing:local('Tap the active button to pause.','点按当前按钮可暂停。'),
       paused:local('Tap the active button to resume.','再次点按当前按钮继续播放。'),
-      replay:local('Tap again to replay or try another setting.','点按重播，或选择下一种设置。')
+      replay:visible.length===settings.length?local('Tap a button to replay its curve.','点按按钮可单独重播。'):local('Tap another setting to add its curve.','点按其他设置，叠加新曲线。')
     };
-    $('#play-hint').textContent=reduced.matches?local('Choose a setting to view its curve.','点按按钮，查看对应曲线。'):hints[mode];
+    $('#play-hint').textContent=reduced.matches && !empty?local('Tap to add curves.','点按按钮叠加曲线。'):hints[mode];
     if(active) {
       for(const el of [beacon,low,burst,$('#wash')])el.dataset.series=active.id;
       attr(underlay,'d',active.d+' L'+sx(active.trace[active.trace.length-1][0])+' 189 H47 Z');
       if(active.bottom) {
         const y=interpolate(active.trace,active.bottom);
+        const segment=active.trace.filter(([x])=>x>=active.drop && x<=active.recovered);
+        attr(strike,'d','M'+segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
         const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
         attr(low,'transform',origin);
         attr(burst,'transform',origin);
+        // Move the callout left of every visible dip so it never hides a prior trace.
+        const firstDip=Math.min(...visible.filter(s=>s.bottom).map(s=>s.bottom));
+        const offset=sx(firstDip)-sx(active.bottom);
+        attr($('rect',low),'x',offset-190);
+        attr($('text',low),'x',offset-107);
+        attr($('path',low),'d','M-5 -3 -17 -14 H'+(offset-26));
         $('text',low).textContent=local('Step '+active.bottom,'第 '+active.bottom+' 次')+' · '+percent(y);
       }
     } else underlay.removeAttribute('d');
@@ -709,10 +751,16 @@ function setupChart() {
   function paint() {
     const now=timeline(active,elapsed);
     if(now.x>=600) { finish();return; }
-    draw(now.x,now.charge,now.age);
+    draw(now.x,now.charge,now.age,now.phase);
   }
   function tick(time) {
-    if(lastTime!=null) elapsed+=Math.min(64,time-lastTime);
+    if(lastTime!=null) {
+      const dt=Math.min(48,time-lastTime);
+      const next=timeline(active,elapsed+dt);
+      // Show the minimum for a frame even if it falls between refreshes.
+      elapsed+=dt;
+      if(next.phase==='rebound' && next.age<dt-1e-6) elapsed+=1e-6-next.age;
+    }
     lastTime=time;
     paint();
     if(mode==='playing') frame=requestAnimationFrame(tick);
@@ -724,7 +772,9 @@ function setupChart() {
     }
     if(s!==active || mode!=='paused') {
       active=s; elapsed=0;
-      visible=s===ring?[ring]:[ring,s];
+      if(!visible.includes(s)) visible=settings.filter(row=>visible.includes(row)||row===s);
+      $('#series').append(s.line);
+      $('#inspection').append(s.dot);
       status.textContent='';
     }
     if(reduced.matches) { finish();return; }
@@ -735,10 +785,16 @@ function setupChart() {
   for(const s of settings) s.button.onclick=()=>choose(s);
   compare.onclick=()=>{
     stopClock();
-    visible=visible.length===4?[ring,star]:settings;
+    visible=settings;
     active=null;mode='overview';pos=483;
     refresh();
     status.textContent=slider.getAttribute('aria-valuetext');
+  };
+  reset.onclick=()=>{
+    stopClock();
+    active=null;visible=[];mode='empty';elapsed=0;pos=1;
+    refresh();
+    status.textContent=local('All curves cleared.','已清空全部曲线。');
   };
   // Hover only inspects a finished graph. A deliberate drag or key press
   // leaves playback and inspects the complete trace at the selected step.
