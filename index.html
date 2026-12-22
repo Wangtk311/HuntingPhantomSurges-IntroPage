@@ -627,7 +627,10 @@ function setupChart() {
     if(ms<plungeMs) return {x:s.drop+(s.bottom-s.drop)*ms/plungeMs,phase:'drop',charge:1};
     ms-=plungeMs;
     if(ms<reboundMs) return {x:s.bottom+(s.recovered-s.bottom)*ms/reboundMs,phase:'rebound',age:ms};
-    return {x:s.recovered+.19*(ms-reboundMs),phase:'cruise',age:ms};
+    // After the rebound, cap the speed at 100 iterations/s and give even
+    // the shortest remaining stretch at least 1.1 seconds on screen.
+    const tailSpeed=Math.min(.1,(600-s.recovered)/1100);
+    return {x:s.recovered+tailSpeed*(ms-reboundMs),phase:'cruise',age:ms};
   }
 
   // One localized burst, anchored at the actual low point, with short-lived
