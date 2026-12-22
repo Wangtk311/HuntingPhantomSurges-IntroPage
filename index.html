@@ -587,6 +587,10 @@ function setupChart() {
   // Advance by iteration, not path length. The rapid vertical strokes use a
   // short, fixed duration regardless of the size of the accuracy change.
   const plungeMs=56, reboundMs=92;
+  const cruise=.22, blendMs=180, brakeMs=1250, brakePower=1.5;
+  // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
+  // iteration and the distance travelled, with no speed jump into the slowdown.
+  const brakeDistance=cruise*brakeMs*brakePower/(brakePower+1);
   function timeline(s,ms) {
     const riseMs=s.drop?600:540;
     if(ms<riseMs) {
@@ -595,13 +599,21 @@ function setupChart() {
     }
     ms-=riseMs;
     if(!s.drop) return {x:s.rise+.4*ms,phase:'cruise'};
-    const cruise=.30, approach=s.drop-45, travelMs=(approach-s.rise)/cruise;
-    if(ms<travelMs) return {x:s.rise+cruise*ms,phase:'cruise'};
+    // Each setting reaches the plateau at a different speed. Join that slope
+    // to the common cruising speed over a short, constant-acceleration ramp.
+    const entrySpeed=1.3*(s.rise-1)/riseMs;
+    if(ms<blendMs) {
+      return {x:s.rise+ms*(entrySpeed+(cruise-entrySpeed)*ms/(2*blendMs)),phase:'blend'};
+    }
+    ms-=blendMs;
+    const start=s.rise+(entrySpeed+cruise)*blendMs/2;
+    const approach=s.drop-brakeDistance, travelMs=(approach-start)/cruise;
+    if(ms<travelMs) return {x:start+cruise*ms,phase:'cruise'};
     ms-=travelMs;
-    const brakeMs=570;
     if(ms<brakeMs) {
       const u=ms/brakeMs;
-      return {x:s.drop-45*Math.pow(1-u,3.8),phase:'brake',charge:u*u};
+      const distance=cruise*ms*(1-Math.pow(u,brakePower)/(brakePower+1));
+      return {x:approach+distance,phase:'brake',charge:u*u};
     }
     ms-=brakeMs;
     if(ms<95) return {x:s.drop,phase:'hold',charge:1};
