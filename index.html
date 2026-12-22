@@ -585,13 +585,24 @@ function setupChart() {
     const caption=document.createElement('span'), value=document.createElement('b');
     item.append(caption,value);
     $('#reading').append(item);
-    return {id,button,trace,line,dot,item,caption,value,d,...cues[id]};
+    const cue=cues[id];
+    // Map distance along the plotted descent back to the original iteration.
+    // This lets the tip gain speed even where the measured slope changes.
+    const segment=cue.drop ? trace.filter(([x])=>x>=cue.drop && x<=cue.bottom) : [];
+    let length=0;
+    const descent=segment.map(([x,y],i)=>{
+      if(i) {
+        const [a,b]=segment[i-1];
+        length+=Math.hypot(sx(x)-sx(a),sy(y)-sy(b));
+      }
+      return [length,x];
+    });
+    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,...cue};
   });
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
 
-  // Keep the plunge sharp, then hold the minimum while the sparks disperse.
-  const plungeMs=56, valleyHoldMs=240;
+  const plungeMs=240, valleyHoldMs=240;
   const cruise=.22, blendMs=180, brakeMs=1250, brakePower=1.5;
   // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
   // iteration and the distance travelled, with no speed jump into the slowdown.
@@ -626,7 +637,11 @@ function setupChart() {
     ms-=brakeMs;
     if(ms<95) return {x:s.drop,phase:'hold',charge:1};
     ms-=95;
-    if(ms<plungeMs) return {x:s.drop+(s.bottom-s.drop)*ms/plungeMs,phase:'drop',charge:1};
+    if(ms<plungeMs) {
+      // Start at rest and reach maximum speed exactly at impact.
+      const distance=s.descent[s.descent.length-1][0]*Math.pow(ms/plungeMs,2.25);
+      return {x:interpolate(s.descent,distance),phase:'drop',charge:1};
+    }
     ms-=plungeMs;
     if(ms<valleyHoldMs) return {x:s.bottom,phase:'valley',age:ms};
     // Mirror the approach from the minimum all the way to step 600.
@@ -741,8 +756,7 @@ function setupChart() {
       attr(underlay,'d',active.d+' L'+sx(active.trace[active.trace.length-1][0])+' 189 H47 Z');
       if(active.bottom) {
         const y=interpolate(active.trace,active.bottom);
-        const segment=active.trace.filter(([x])=>x>=active.drop && x<=active.bottom);
-        attr(strike,'d','M'+segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
+        attr(strike,'d','M'+active.segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
         const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
         attr(low,'transform',origin);
         attr(burst,'transform',origin);
