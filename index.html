@@ -597,6 +597,9 @@ function setupChart() {
   // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
   // iteration and the distance travelled, with no speed jump into the slowdown.
   const brakeDistance=cruise*brakeMs*brakePower/(brakePower+1);
+  function brakeProgress(u) {
+    return u*(brakePower+1-Math.pow(u,brakePower))/brakePower;
+  }
   function timeline(s,ms) {
     const riseMs=s.drop?600:540;
     if(ms<riseMs) {
@@ -618,7 +621,7 @@ function setupChart() {
     ms-=travelMs;
     if(ms<brakeMs) {
       const u=ms/brakeMs;
-      const distance=cruise*ms*(1-Math.pow(u,brakePower)/(brakePower+1));
+      const distance=brakeDistance*brakeProgress(u);
       return {x:approach+distance,phase:'brake',charge:u*u};
     }
     ms-=brakeMs;
@@ -627,10 +630,11 @@ function setupChart() {
     if(ms<plungeMs) return {x:s.drop+(s.bottom-s.drop)*ms/plungeMs,phase:'drop',charge:1};
     ms-=plungeMs;
     if(ms<reboundMs) return {x:s.bottom+(s.recovered-s.bottom)*ms/reboundMs,phase:'rebound',age:ms};
-    // After the rebound, cap the speed at 100 iterations/s and give even
-    // the shortest remaining stretch at least 1.1 seconds on screen.
-    const tailSpeed=Math.min(.1,(600-s.recovered)/1100);
-    return {x:s.recovered+tailSpeed*(ms-reboundMs),phase:'cruise',age:ms};
+    // Mirror the approach in time and distance, keeping the same tail duration.
+    const remaining=600-s.recovered;
+    const tailMs=Math.max(1100,remaining/.1);
+    const u=Math.min(1,(ms-reboundMs)/tailMs);
+    return {x:600-remaining*brakeProgress(1-u),phase:'accelerate',age:ms};
   }
 
   // One localized burst, anchored at the actual low point, with short-lived
