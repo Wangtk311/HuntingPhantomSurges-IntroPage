@@ -39,7 +39,7 @@ svg.symbols:not(#plot),.sr{position:absolute;width:1px;height:1px;overflow:hidde
 ::selection{background:#bce8f4;color:#162d42}
 
 .wrap{max-width:1300px;width:89%;margin-inline:auto}
-.head,.brand,nav,.head button,.actions,.btn,.place,.zoom,figcaption,.paper-heading,.email,.email a,.orcid,footer .wrap,footer a,.conf,.byline,.intro,.kicker{display:flex;align-items:center}
+.head,.brand,nav,.head button,.actions,.btn,.place,.zoom,figcaption,.paper-heading,.email,.email a,.profiles a,footer .wrap,footer a,.conf,.byline,.intro,.kicker{display:flex;align-items:center}
 header{position:sticky;top:0;z-index:5;background:#052c54;color:white;border-bottom:1px solid #ffffff30}
 .head{height:76px;white-space:nowrap}
 .brand img,footer img{display:block;height:auto;width:clamp(280px,28vw,371px)}
@@ -175,8 +175,9 @@ h3{grid-column:1;grid-row:1;font:700 24px/1.3 var(--serif)}
 .email a{gap:9px}
 .email a svg{width:17px;height:17px}
 .person a:hover{text-decoration:underline;color:var(--teal)}
-.orcid{grid-row:1/3;grid-column:3;gap:5px;color:#075283;font-size:14px}
-.orcid svg{width:15px;height:15px}
+.profiles{grid-row:1/3;grid-column:3;display:flex;flex-direction:column;align-items:flex-end}
+.profiles a{min-height:34px;gap:5px;color:#075283;font-size:14px}
+.profiles svg{width:15px;height:15px}
 .copy,.dismiss{position:relative;display:grid;place-items:center;width:36px;height:36px;color:#405f6a;border-radius:50%}
 .copy:hover{background:#e8f4f6;color:var(--teal)}
 .paper{border-top:1px solid var(--line);padding-block:40px 60px}
@@ -220,7 +221,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  .affiliation{display:block;border:0;max-width:none;padding:0;margin-top:6px;font-size:14px}
  .mast .art{width:53%;right:-9%}
  .conf{font-size:27px}.person{grid-template-columns:1fr auto;gap:0}
- .role{grid-row:2;grid-column:1}.email{grid-row:3;font-size:15px}.orcid{grid-row:1/3;grid-column:2}
+ .role{grid-row:2;grid-column:1}.email{grid-row:3;font-size:15px}.profiles{grid-column:2}
  .actions{gap:9px}.btn .down{display:none}.btn{font-size:15px;padding:0 12px;gap:7px}
 }
 @media(max-width:800px){
@@ -235,7 +236,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  .columns{grid-template-columns:1fr;gap:32px;padding-block:30px}.overview{min-width:0}
  #contact{border-top:1px solid var(--line);padding-top:26px}
  .portrait{aspect-ratio:1.5}.contacts{display:flex;justify-content:space-between}
- .person{display:block}.person+.person{border:none}.role{display:block}.orcid{display:inline-flex}
+ .person{display:block}.person+.person{border:none}.role{display:block}.profiles{flex-direction:row;gap:18px}
 }
 @media(max-width:660px){
  :root{scroll-padding-top:65px}
@@ -257,7 +258,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  h2,:lang(zh-CN) h2{font-size:28px}.summary{font-size:16px;line-height:1.6;margin-top:12px}
  .place{left:15px;bottom:15px;font-size:11px}.zoom{height:33px;width:33px;bottom:10px;right:10px}
  .contacts{display:block}.person{display:grid;grid-template-columns:auto 1fr auto;gap:1px 9px}
- .role{grid-column:2;grid-row:1}.email{grid-row:2}.orcid{grid-column:3;grid-row:1/3}
+ .role{grid-column:2;grid-row:1}.email{grid-row:2}.profiles{grid-column:3;flex-direction:column;gap:0}
  .person+.person{border-top:1px solid var(--line)}.paper{padding:28px 0 0}
  .paper-heading{margin-bottom:16px;display:block}.paper-heading span{display:block;margin-top:8px;font-size:14px;line-height:1.45;text-wrap:pretty}
  figure{padding:15px 12px;border-radius:6px;margin-top:15px}
@@ -273,7 +274,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  nav{gap:10px;font-size:13px}.head button{margin-left:10px;padding-left:10px}
  .btn{padding-inline:10px}.intro .actions{gap:6px}
  .person{grid-template-columns:1fr auto}.role{grid-column:1;grid-row:2}
- .email{grid-row:3;font-size:14px}.orcid{grid-column:2;grid-row:1/3}
+ .email{grid-row:3;font-size:14px}.profiles{grid-column:2}
 }
 @media(max-width:340px){
  .head .brand img{width:41vw}nav,.head button{font-size:12px}.btn{font-size:13px;padding-inline:8px}
@@ -427,13 +428,18 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
           <span class="role" data-zh="第一作者">First author</span>
           <h3 data-zh="王天阔">Tiankuo Wang</h3>
           <div class="email"><a href="mailto:2634164@tongji.edu.cn"><svg><use href="#mail"/></svg>2634164@tongji.edu.cn</a><button class="copy" aria-label="Copy Tiankuo Wang’s email"><svg><use href="#copy"/></svg></button></div>
-          <a class="orcid" href="https://orcid.org/0009-0004-5500-505X" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
+          <div class="profiles">
+            <a class="orcid" href="https://orcid.org/0009-0004-5500-505X" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
+            <a class="github" href="https://github.com/Wangtk311" target="_blank" rel="noopener"><span class="sr" data-zh="王天阔的 ">Tiankuo Wang’s </span>GitHub<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
         </div>
         <div class="person" id="jie">
           <span class="role" data-zh="* 通讯作者">* Corresponding author</span>
           <h3 data-zh="王洁">Jie Wang</h3>
           <div class="email"><a href="mailto:wangjie_tongji@tongji.edu.cn"><svg><use href="#mail"/></svg>wangjie_tongji@tongji.edu.cn</a><button class="copy" aria-label="Copy Jie Wang’s email"><svg><use href="#copy"/></svg></button></div>
-          <a class="orcid" href="https://orcid.org/0000-0002-3249-9219" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
+          <div class="profiles">
+            <a class="orcid" href="https://orcid.org/0000-0002-3249-9219" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
+          </div>
         </div>
         </div>
       </section>
