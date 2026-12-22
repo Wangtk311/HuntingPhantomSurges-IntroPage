@@ -93,31 +93,65 @@ figure{margin-top:22px;border:1px solid var(--line);padding:20px 22px;border-rad
 .fig-no{font:500 13px/1.5 var(--mono);color:var(--teal)}
 figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-height:1.3;letter-spacing:-.02em}
 .fig-no{font-size:13px;letter-spacing:.04em;border-right:1px solid var(--line);padding-right:14px;white-space:nowrap}
-#legend{display:flex;flex-wrap:wrap;gap:2px 17px;margin:13px 0 7px}
-#legend button{display:flex;align-items:center;gap:6px;color:#293b4a;font-weight:650;font-size:12px;min-height:30px}
-#legend button:before{content:"";height:8px;width:8px;border:1.5px solid var(--series);border-radius:50%;background:var(--series);box-sizing:border-box}
-#legend button[aria-pressed=false]{color:#696e77}
-#legend button[aria-pressed=false]:before{background:none}
-#legend button:hover{text-decoration:underline;text-underline-offset:4px}
-#legend :nth-child(1),#series :nth-child(1),.series0{--series:#bc421b}
-#legend :nth-child(2),#series :nth-child(2),.series1{--series:#007973}
-#legend :nth-child(3),#series :nth-child(3),.series2{--series:#8755a1}
-#legend :nth-child(4),#series :nth-child(4),.series3{--series:#ab6806}
+#fig1{container-type:inline-size;scroll-margin-top:20px}
+.play-help{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:1.35;color:var(--muted);margin:7px 0 5px}
+#compare{display:flex;align-items:center;gap:5px;flex-shrink:0;color:var(--teal);font-weight:700;min-height:34px}
+#compare:hover,#compare[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+[data-series="1"]{--series:#007973}
+[data-series="0"]{--series:#c1431d}
+[data-series="2"]{--series:#7946a2}
+[data-series="3"]{--series:#985c00}
+#legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 15px}
+#legend button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--series);font:700 14px/1.2 var(--sans);min-height:43px;border:1px solid var(--line);border-radius:7px;background:white;white-space:nowrap;overflow:hidden;transition:background-color .16s,color .16s,border-color .16s}
+#legend button:before{content:"";width:10px;height:12px;flex-shrink:0;clip-path:polygon(6% 0,100% 50%,6% 100%);background:currentColor}
+#legend button[data-mode="playing"]:before{clip-path:none;background:linear-gradient(90deg,currentColor 35%,transparent 35% 65%,currentColor 65%)}
+#legend button[data-mode="replay"]:before{content:"↻";font:700 19px/1 sans-serif;clip-path:none;width:auto;height:auto;background:none}
+
+#legend button[aria-pressed=true]{background:var(--series);border-color:var(--series);color:white}
+#legend button:active{transform:scale(.98)}
+@media(hover:hover){#legend button:hover{border-color:var(--series);box-shadow:0 2px 6px #0b355315}}
+@container (min-width:500px){
+ #legend{grid-template-columns:.76fr .76fr 1.53fr 1.42fr;gap:7px}
+ #legend button{font-size:clamp(12px,2.38cqw,14px)}
+}
+@container (max-width:370px){
+ .play-help{font-size:12px;gap:5px;min-height:36px}
+ #legend button{font-size:clamp(11px,4cqw,13px);gap:5px;min-height:42px}
+ #legend{gap:6px}
+}
 .plot-area{position:relative}
 #plot{display:block;width:100%;height:auto;overflow:visible}
-.grid text{fill:#67747f;font:500 13px var(--mono)}
+.grid text{fill:#506574;font:500 13px var(--mono)}
 .grid path{stroke:#d6dde1;stroke-dasharray:4 4;fill:none}
-#series path{stroke:var(--series);fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-#series path:nth-child(2){stroke-dasharray:8 4;stroke-width:3}
+#series path{stroke:var(--series);fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#series path[data-series="1"]{stroke-dasharray:8 4;stroke-width:3}
+#series path.reference{opacity:.64;stroke-width:2.3}
+#series path.featured{stroke-width:3.5;clip-path:url(#drawclip)}
 #inspection line{stroke:#65707b;stroke-dasharray:4 4}
-#inspection circle{fill:var(--series);stroke:#fff;stroke-width:2}
+#inspection circle,#low circle{fill:var(--series);stroke:#fff;stroke-width:2}
+#beacon{fill-opacity:.18;stroke:none!important}
+#wash,#burst{color:var(--series)}
+#low rect{fill:var(--series)}
+#low path{stroke:var(--series);stroke-width:1.4;fill:none}
+#low text{font:600 15px var(--mono);fill:white}
 #iteration{opacity:0;position:absolute;inset:0 auto 0 7%;width:91.2%;height:100%;cursor:crosshair;margin:0;touch-action:pan-y}
 .plot-area:focus-within{outline:2px solid #307fae}
 .axis,.chart-note{font-size:12px;color:var(--muted);text-align:center;margin:5px 0 0}
-#reading{display:flex;justify-content:center;gap:5px 12px;flex-wrap:wrap;border-top:1px solid #e2e4e5;padding-top:16px;margin-top:14px;font:500 13px/1.5 var(--mono)}
-#reading span{color:var(--series)}
-.chart-note{font-size:11px}
-
+#reading{display:flex;align-items:center;justify-content:center;gap:4px 15px;flex-wrap:wrap;border-top:1px solid #e2e9ec;padding-top:12px;margin-top:11px;font:500 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+#step{min-width:8ch;text-align:center;color:var(--ink)}
+#reading [data-series]{color:var(--series);white-space:nowrap}
+#reading [data-series]:before{content:"";display:inline-block;background:var(--series);border-radius:50%;width:7px;height:7px;margin:0 5px 1px 0}
+#reading b{display:inline-block;min-width:5.1ch;text-align:right;font-weight:600}
+.chart-note{font-size:11px;text-wrap:pretty}
+@container (max-width:445px){
+ #reading{gap:3px 10px;font-size:12px}
+ #reading #step{width:100%}
+ #reading [data-series]{font-size:clamp(10px,3.7cqw,12px)}
+ #reading [data-series]:before{display:none}
+ .grid text{font-size:18px}
+ .grid g[text-anchor="middle"] text:nth-child(even){display:none}
+ #low text{font-size:16px}
+}
 .contacts{margin-top:10px}
 .person{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;padding:20px 0 15px}
 .person+.person{border-top:1px solid var(--line)}
@@ -214,8 +248,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  .paper-heading{margin-bottom:16px;display:block}.paper-heading span{display:block;margin-top:8px;font-size:14px;line-height:1.45;text-wrap:pretty}
  figure{padding:15px 12px;border-radius:6px;margin-top:15px}
  .fig-no{padding-right:8px;font-size:12px}figcaption{gap:8px;font-size:16px}
- #legend{gap:2px 13px;margin:10px 0}#legend button{min-height:28px}
- .grid text{font-size:16px}.axis,.chart-note{font-size:11px}#reading{font-size:12px}
+ .axis,.chart-note{font-size:11px}#reading{font-size:12px}
  #reader{width:100vw;margin-left:-5vw;border-radius:0;border-inline:0;padding-block:6px;max-height:78svh}
  .pdf-page{width:100%}
  footer .wrap{min-height:77px}footer img{width:59%}footer a{font-size:13px}
@@ -281,7 +314,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
           <span class="subtitle" data-zh="迈向去中心化联邦学习的稳定训练">Toward Stable Training in Decentralized Federated Learning</span>
         </h1>
         <div class="byline">
-          <div class="authors"><a href="#tiankuo">Tiankuo Wang</a> <span data-zh="与">and</span> <a href="#jie">Jie Wang<sup>*</sup></a></div>
+          <div class="authors"><a href="#tiankuo" data-zh="王天阔">Tiankuo Wang</a> <span data-zh="与">and</span> <a href="#jie"><span data-zh="王洁">Jie Wang</span><sup>*</sup></a></div>
           <span class="affiliation" data-zh="同济大学计算机科学与技术学院 · 中国上海">School of Computer Science and Technology, Tongji&nbsp;University, Shanghai, China</span>
         </div>
       </div>
@@ -306,30 +339,55 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <div class="summary">
           <p data-zh="在同一学习率下，星形网络的测试准确率一度跌至约 54%，而环形网络维持在约 97%。我们将训练看似收敛后，准确率突然下跌又恢复的现象称为「幽灵尖峰」。">At the same learning rate, test accuracy on a star network suddenly drops to about 54% while a ring stays near 97%. We call this sharp dip and recovery after apparent convergence a <em>phantom surge</em>.</p>
         </div>
-      <figure>
+      <figure id="fig1">
         <figcaption><span class="fig-no" data-zh="图 1">FIG. 1</span><span data-zh="不同网络拓扑下的测试准确率">Test accuracy by topology</span></figcaption>
-        <div id="legend" role="group" aria-label="Show or hide curves">
-          <button aria-pressed="true" data-zh="星形">Star</button>
-          <button aria-pressed="true" data-zh="环形">Ring</button>
-          <button aria-pressed="false" data-zh="星形 + 动量">Star + momentum</button>
-          <button aria-pressed="false" data-zh="星形 + 更大学习率">Star + larger LR</button>
+        <div class="play-help">
+          <span id="play-hint" data-zh="依次点按下方按钮，播放四条曲线。">Tap each setting to play its curve.</span>
+          <button id="compare" type="button" aria-pressed="false" aria-controls="plot">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3v14h16M5 12l4-5 4 3 5-7M5 6l4 5 4 3 5-5"/></svg>
+            <span data-zh="对比全部">Compare all</span>
+          </button>
+        </div>
+        <div id="legend" role="group" aria-label="Play a training curve" aria-describedby="play-hint">
+          <button type="button" data-series="1" aria-controls="plot"><span data-zh="环形">Ring</span></button>
+          <button type="button" data-series="0" aria-controls="plot"><span data-zh="星形">Star</span></button>
+          <button type="button" data-series="2" aria-controls="plot"><span data-zh="星形 + 动量">Star + momentum</span></button>
+          <button type="button" data-series="3" aria-controls="plot"><span data-zh="星形 + 更大学习率">Star + larger LR</span></button>
         </div>
         <div class="plot-area">
           <svg id="plot" role="img" aria-label="Average test accuracy versus training iteration" viewBox="0 0 550 214">
-            <defs><clipPath id="plotclip"><rect x="47" y="5" width="485" height="181"/></clipPath></defs>
+            <defs>
+              <clipPath id="plotclip"><rect x="47" y="5" width="485" height="184"/></clipPath>
+              <clipPath id="drawclip"><rect id="reveal" x="47" y="5" width="485" height="184"/></clipPath>
+              <linearGradient id="wash" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".1"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
+              <radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ffe493" stop-opacity=".95"/><stop offset="1" stop-color="#ffac30" stop-opacity="0"/></radialGradient>
+            </defs>
             <g class="grid">
               <path d="M47 17H532M47 71H532M47 125H532M47 179H532"/>
               <g text-anchor="end"><text x="39" y="22">100%</text><text x="39" y="76">80%</text><text x="39" y="130">60%</text><text x="39" y="184">40%</text></g>
               <g text-anchor="middle"><text x="47" y="205">0</text><text x="128" y="205">100</text><text x="209" y="205">200</text><text x="290" y="205">300</text><text x="370" y="205">400</text><text x="451" y="205">500</text><text x="532" y="205">600</text></g>
             </g>
-            <g id="series" clip-path="url(#plotclip)"></g>
-            <g id="inspection"></g>
+            <g clip-path="url(#plotclip)">
+              <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
+              <g id="series"></g>
+              <g id="burst"></g>
+            </g>
+            <g id="inspection">
+              <line y1="7" y2="185"/>
+              <circle id="beacon" r="10"/>
+            </g>
+            <g id="low" visibility="hidden">
+              <circle r="4.5"/><path d="M-5 -3 -17 -14 H-26"/>
+              <rect x="-190" y="-28" width="166" height="28" rx="6"/>
+              <text x="-107" y="-9" text-anchor="middle"></text>
+            </g>
           </svg>
           <input type="range" min="1" max="600" value="483" id="iteration" aria-label="Inspect a training iteration">
         </div>
         <div class="axis" data-zh="训练迭代次数（每两次迭代取一个点）">Training iteration (downsampled by 2)</div>
-        <div id="reading" aria-live="off"></div>
-        <p class="chart-note" data-zh="平均测试准确率根据论文图 1 中的曲线估算。">Average test accuracy, approximated from the curves in Fig. 1.</p>
+        <div id="reading" aria-live="off"><span id="step"></span></div>
+        <div class="sr" id="play-status" role="status"></div>
+        <p class="chart-note" data-zh="数值由图 1 估算。动画变速播放，横轴为训练迭代次数。">Values estimated from Fig. 1. Playback speed varies with the curve.</p>
       </figure>
         <div class="summary">
           <p data-zh="我们用梯度对齐因子衡量每个客户端的梯度跟踪量在全局梯度方向上的投影，进而估计有效学习率。对于确定性 AB-GT，在论文假设下，我们推导了与网络拓扑有关的局部稳定性充分条件。">A client’s gradient tracker can amplify its step along the global gradient. We use the gradient alignment factor to estimate that effective learning rate. For deterministic AB-GT, we derive a topology-dependent sufficient condition for local stability.</p>
@@ -346,13 +404,13 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <div class="contacts">
         <div class="person" id="tiankuo">
           <span class="role" data-zh="第一作者">First author</span>
-          <h3>Tiankuo Wang</h3>
+          <h3 data-zh="王天阔">Tiankuo Wang</h3>
           <div class="email"><a href="mailto:2634164@tongji.edu.cn"><svg><use href="#mail"/></svg>2634164@tongji.edu.cn</a><button class="copy" aria-label="Copy Tiankuo Wang’s email"><svg><use href="#copy"/></svg></button></div>
           <a class="orcid" href="https://orcid.org/0009-0004-5500-505X" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
         </div>
         <div class="person" id="jie">
           <span class="role" data-zh="* 通讯作者">* Corresponding author</span>
-          <h3>Jie Wang</h3>
+          <h3 data-zh="王洁">Jie Wang</h3>
           <div class="email"><a href="mailto:wangjie_tongji@tongji.edu.cn"><svg><use href="#mail"/></svg>wangjie_tongji@tongji.edu.cn</a><button class="copy" aria-label="Copy Jie Wang’s email"><svg><use href="#copy"/></svg></button></div>
           <a class="orcid" href="https://orcid.org/0000-0002-3249-9219" target="_blank" rel="noopener">ORCID<svg><use href="#arrow"/></svg></a>
         </div>
@@ -460,55 +518,249 @@ $$('.copy').forEach(button => {
   button.onclick=()=>copy(button.previousElementSibling.textContent.trim(),local('Email address copied','已复制邮箱地址'));
 });
 
-// Values between the original figure's vertices are linear approximations.
-const buttons = $$('#legend button');
-const slider = $('#iteration');
-const sx = x=>47+x*485/600;
-const sy = y=>17+(100-y)*2.7;
-function svgElement(name, attrs, parent) {
-  const el=document.createElementNS('http://www.w3.org/2000/svg',name);
-  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
-  parent.append(el);
-  return el;
-}
-const lines = traces.map(trace=>svgElement('path',{
-  d:'M'+trace.map(([x,y])=>sx(x).toFixed(2)+' '+sy(y).toFixed(2)).join('L')
-},$('#series')));
-function active(i) { return buttons[i].getAttribute('aria-pressed') === 'true'; }
-function inspect() {
-  const cursor = $('#inspection');
-  const x=Number(slider.value);
-  const reading=$('#reading');
-  reading.textContent=local('Step ','迭代 ')+x;
-  cursor.replaceChildren();
-  svgElement('line',{x1:sx(x),x2:sx(x),y1:6,y2:180},cursor);
-  const visibleCount = buttons.filter((_,i)=>active(i)).length;
-  traces.forEach((trace,i)=>{
-    buttons[i].disabled = active(i) && visibleCount===1;
-    lines[i].setAttribute('visibility',active(i)?'visible':'hidden');
-    if (!active(i)) return;
-    const hi = Math.max(1, trace.findIndex(([t])=>t>=x));
+// Reveal Fig. 1 in iteration space. The original digitized vertices are never
+// shifted or smoothed: only the conversion from elapsed time to x is nonlinear.
+function setupChart() {
+  const slider=$('#iteration'), compare=$('#compare'), reveal=$('#reveal');
+  const cursor=$('#inspection line'), beacon=$('#beacon'), low=$('#low');
+  const underlay=$('#underlay'), burst=$('#burst'), status=$('#play-status');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const sx=x=>47+x*485/600, sy=y=>17+(100-y)*2.7;
+  const attr=(el,name,value)=>el.setAttribute(name,value);
+  function svg(tag,attrs,root) {
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attrs)) attr(el,key,value);
+    root.append(el);
+    return el;
+  }
+  const percent=y=>(Math.round(y*10)/10).toFixed(1)+'%';
+  function interpolate(trace,x) {
+    const hi=Math.max(1,trace.findIndex(([step])=>step>=x));
     const [a,b]=trace[hi-1], [c,d]=trace[hi];
-    const y=b+(x-a)*(d-b)/(c-a);
-    svgElement('circle',{cx:sx(x),cy:sy(y),r:5.5,class:'series'+i},cursor);
+    return b+(x-a)*(d-b)/(c-a);
+  }
+  // Cue points are iteration numbers in Fig. 1. The late minimum is distinct
+  // from the early oscillations of the momentum and high-rate experiments.
+  const cues=[
+    {rise:105, drop:461, bottom:483, recovered:523},
+    {rise:95},
+    {rise:51, drop:345, bottom:363, recovered:385},
+    {rise:79, drop:427, bottom:451, recovered:495}
+  ];
+  const settings=$$('#legend button').map(button=>{
+    const id=Number(button.dataset.series), trace=traces[id];
+    const d='M'+trace.map(([x,y])=>sx(x).toFixed(3)+' '+sy(y).toFixed(3)).join('L');
+    const line=svg('path',{d,'data-series':id},$('#series'));
+    const dot=svg('circle',{r:5,'data-series':id},$('#inspection'));
     const item=document.createElement('span');
-    item.className='series'+i;
-    item.textContent=buttons[i].textContent+' ≈ '+y.toFixed(1)+'%';
-    reading.append(item);
+    item.dataset.series=id;
+    const caption=document.createElement('span'), value=document.createElement('b');
+    item.append(caption,value);
+    $('#reading').append(item);
+    return {id,button,trace,line,dot,item,caption,value,d,...cues[id]};
   });
-  slider.setAttribute('aria-valuetext',[...reading.childNodes].map(s=>s.textContent).join(', '));
+  const ring=settings[0], star=settings[1];
+  let active=null, visible=[ring,star], mode='overview', pos=483;
+  let elapsed=0, lastTime=null, frame=0;
+
+  // Acceleration, cruise, a cubic deceleration to near rest, then plunge and recovery.
+  const cruise=0.152; // iterations per millisecond
+  function timeline(s,ms) {
+    const riseMs=1850;
+    if(ms<riseMs) {
+      const u=ms/riseMs;
+      return {x:1+(s.rise-1)*(.62*u+.38*u*u),phase:'rise'};
+    }
+    ms-=riseMs;
+    if(!s.drop) return {x:s.rise+cruise*ms,phase:'cruise'};
+    const approach=s.drop-72, travelMs=(approach-s.rise)/cruise;
+    if(ms<travelMs) return {x:s.rise+cruise*ms,phase:'cruise'};
+    ms-=travelMs;
+    const brakeMs=3*72/cruise;
+    if(ms<brakeMs) {
+      const u=ms/brakeMs;
+      return {x:s.drop-72*Math.pow(1-u,3),phase:'brake',charge:u*u};
+    }
+    ms-=brakeMs;
+    if(ms<205) return {x:s.drop+(s.bottom-s.drop)*ms/205,phase:'drop',charge:1};
+    ms-=205;
+    if(ms<315) return {x:s.bottom+(s.recovered-s.bottom)*ms/315,phase:'rebound',age:ms};
+    return {x:s.recovered+cruise*(ms-315),phase:'cruise',age:ms};
+  }
+
+  // One localized burst, anchored at the actual low point, with short-lived
+  // radial streaks and sparks. All effects use the same pausable clock.
+  const glow=svg('circle',{fill:'url(#glow)'},burst);
+  const wave=svg('circle',{fill:'none','stroke-width':1.7,stroke:'currentColor'},burst);
+  const flash=svg('path',{d:'M0 -24 3 -4 18 0 3 4 0 24 -3 4 -18 0 -3 -4Z',fill:'#fff',stroke:'#ffb932','stroke-width':1},burst);
+  const particles=Array.from({length:26},(_,i)=>{
+    const angle=i*2.39996, speed=24+(i*37%47);
+    const color=['currentColor','#ffac21','#ffd265','currentColor'][i%4];
+    const el=svg('path',{d:i%3===0?'M0 -5 1 -1 4 0 1 1 0 5 -1 1 -4 0 -1 -1Z':'M-4 0h8',
+      stroke:color,fill:color,'stroke-width':i%3===0?.8:2.3,'stroke-linecap':'round'},burst);
+    return {el,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-11,life:460+(i*71%370)};
+  });
+  function sparks(age) {
+    burst.setAttribute('visibility','hidden');
+    if(age==null || age>840 || reduced.matches) return;
+    attr(burst,'visibility','visible');
+    attr(glow,'r',21+age/13);
+    attr(glow,'opacity',Math.max(0,1-age/440));
+    attr(wave,'r',6+age*.104);
+    attr(wave,'opacity',Math.max(0,.8-age/565));
+    attr(flash,'transform','scale('+Math.max(0,1-age/210)+')');
+    for(const p of particles) {
+      const t=Math.min(age/p.life,1),r=1-Math.pow(1-t,2.5);
+      const x=p.vx*r;
+      // Bias sparks upwards at the bottom edge, clear of the tick labels.
+      const y=p.vy*r+31*t*t-(active.id===3?(p.vy+Math.abs(p.vy)*.76+10)*r:0);
+      attr(p.el,'transform','translate('+x+' '+y+') rotate('+(p.angle*180/Math.PI+t*23)+') scale('+(1-t*t)+')');
+      attr(p.el,'opacity',Math.min(1,2*(1-t)));
+    }
+  }
+
+  function draw(x,charge=0,age=null) {
+    pos=Math.min(600,Math.max(1,x));
+    const step=Math.round(pos), px=sx(pos);
+    slider.value=step;
+    attr(reveal,'width',(mode==='playing'||mode==='paused')?px-47:485);
+    attr(cursor,'x1',px); attr(cursor,'x2',px);
+    const stepText=local('Step ','迭代 ')+step;
+    $('#step').textContent=stepText;
+    const desc=[stepText];
+    for (const s of visible) {
+      const y=interpolate(s.trace,pos);
+      attr(s.dot,'cx',px); attr(s.dot,'cy',sy(y));
+      // Report integer iterations, even when the playhead is between two samples.
+      const number=percent(interpolate(s.trace,step));
+      s.value.textContent=number;
+      desc.push(s.button.textContent+' ≈ '+number);
+      if(s===active) {
+        attr(beacon,'cx',px); attr(beacon,'cy',sy(y));
+        attr(beacon,'r',10+charge*(6+3*Math.sin(elapsed/57)));
+      }
+    }
+    attr(slider,'aria-valuetext',desc.join(', '));
+    const marker=active?.bottom && ((age!=null && age>=190) || (mode==='replay' && (step===600 || step===active.bottom)));
+    attr(low,'visibility',marker?'visible':'hidden');
+    sparks(age);
+  }
+  function controls() {
+    const moving=mode==='playing'||mode==='paused';
+    const all=visible.length===settings.length;
+    attr(compare,'aria-pressed',all);
+    attr(beacon,'visibility',moving?'visible':'hidden');
+    attr($('#legend'),'aria-label',local('Play a training curve','播放实验曲线'));
+    attr(slider,'aria-label',local('Inspect a training iteration','查看训练迭代'));
+    const actions={
+      play:local('Play','播放'),playing:local('Pause','暂停'),paused:local('Resume','继续'),replay:local('Replay','重播')
+    };
+    for(const s of settings) {
+      const shown=visible.includes(s), chosen=s===active;
+      const state=chosen?mode:'play';
+      const label=(reduced.matches?local('Show','查看'):actions[state])+' '+s.button.textContent;
+      attr(s.button,'aria-pressed',chosen);
+      attr(s.button,'aria-label',label);
+      s.button.title=label;
+      s.button.dataset.mode=state;
+      attr(s.line,'visibility',shown?'visible':'hidden');
+      attr(s.dot,'visibility',shown?'visible':'hidden');
+      s.line.classList.toggle('featured',chosen);
+      s.line.classList.toggle('reference',!!active&&!chosen);
+      s.item.hidden=!shown;
+      s.caption.textContent=s.button.textContent+' ≈ ';
+    }
+    const hints={
+      overview:local('Tap each setting to play its curve.','依次点按按钮，播放四条曲线。'),
+      playing:local('Tap the active button to pause.','点按当前按钮可暂停。'),
+      paused:local('Tap the active button to resume.','再次点按当前按钮继续播放。'),
+      replay:local('Tap again to replay or try another setting.','点按重播，或选择下一种设置。')
+    };
+    $('#play-hint').textContent=reduced.matches?local('Choose a setting to view its curve.','点按按钮，查看对应曲线。'):hints[mode];
+    if(active) {
+      for(const el of [beacon,low,burst,$('#wash')])el.dataset.series=active.id;
+      attr(underlay,'d',active.d+' L'+sx(active.trace[active.trace.length-1][0])+' 189 H47 Z');
+      if(active.bottom) {
+        const y=interpolate(active.trace,active.bottom);
+        const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
+        attr(low,'transform',origin);
+        attr(burst,'transform',origin);
+        $('text',low).textContent=local('Step '+active.bottom,'第 '+active.bottom+' 次')+' · '+percent(y);
+      }
+    } else underlay.removeAttribute('d');
+    $('#fig1').dataset.mode=mode;
+  }
+  function refresh() {
+    controls();
+    if(mode==='playing'||mode==='paused') paint();
+    else draw(pos);
+  }
+  function stopClock() {
+    cancelAnimationFrame(frame);
+    lastTime=null;
+  }
+  function finish() {
+    stopClock();
+    mode='replay';
+    pos=600;
+    refresh();
+    status.textContent=active.button.textContent+' · '+(active.bottom?$('text',low).textContent:slider.getAttribute('aria-valuetext'));
+  }
+  function paint() {
+    const now=timeline(active,elapsed);
+    if(now.x>=600) { finish();return; }
+    draw(now.x,now.charge,now.age);
+  }
+  function tick(time) {
+    if(lastTime!=null) elapsed+=Math.min(64,time-lastTime);
+    lastTime=time;
+    paint();
+    if(mode==='playing') frame=requestAnimationFrame(tick);
+  }
+  function choose(s) {
+    stopClock();
+    if(s===active && mode==='playing') {
+      mode='paused';refresh();return;
+    }
+    if(s!==active || mode!=='paused') {
+      active=s; elapsed=0;
+      visible=s===ring?[ring]:[ring,s];
+      status.textContent='';
+    }
+    if(reduced.matches) { finish();return; }
+    mode='playing';
+    refresh();
+    frame=requestAnimationFrame(tick);
+  }
+  for(const s of settings) s.button.onclick=()=>choose(s);
+  compare.onclick=()=>{
+    stopClock();
+    visible=visible.length===4?[ring,star]:settings;
+    active=null;mode='overview';pos=483;
+    refresh();
+    status.textContent=slider.getAttribute('aria-valuetext');
+  };
+  // Hover only inspects a finished graph. A deliberate drag or key press
+  // leaves playback and inspects the complete trace at the selected step.
+  slider.oninput=()=>{
+    if(mode==='playing'||mode==='paused') {
+      stopClock();mode='replay';controls();
+    }
+    draw(Number(slider.value));
+  };
+  slider.onpointermove=e=>{
+    if(e.pointerType!=='mouse'||mode==='playing'||mode==='paused'||e.buttons) return;
+    const r=$('#plot').getBoundingClientRect();
+    draw(Math.round(((e.clientX-r.left)*550/r.width-47)*600/485));
+  };
+  document.addEventListener('visibilitychange',()=>{lastTime=null;});
+  reduced.addEventListener?.('change',()=>{
+    if(reduced.matches && (mode==='playing'||mode==='paused'))finish();
+    else refresh();
+  });
+  return refresh;
 }
-buttons.forEach((btn,i)=>btn.onclick = () => {
-  btn.setAttribute('aria-pressed',!active(i));
-  inspect();
-});
-slider.oninput=inspect;
-slider.onpointermove=event=>{
-  if(event.pointerType!=='mouse') return;
-  const rect=$('#plot').getBoundingClientRect();
-  slider.value = String(((event.clientX-rect.left)*550/rect.width-47)*600/485);
-  inspect();
-};
+const refreshChart=setupChart();
 
 const englishCopy = new Map($$('[data-zh]').map(el=>[el, Array.from(el.childNodes)]));
 function setLanguage(code) {
@@ -533,9 +785,7 @@ function setLanguage(code) {
     const name=$('h3',el.closest('.person')).textContent;
     el.setAttribute('aria-label',local('Copy '+name+'’s email','复制 '+name+' 的邮箱'));
   });
-  $('#legend').setAttribute('aria-label',local('Show or hide curves','显示或隐藏曲线'));
-  slider.setAttribute('aria-label',local('Inspect a training iteration','查看训练迭代'));
-  inspect();
+  refreshChart();
   followScroll();
 }
 let lang='en';
