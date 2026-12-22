@@ -570,10 +570,10 @@ function setupChart() {
   // Cue points are iteration numbers in Fig. 1. The late minimum is distinct
   // from the early oscillations of the momentum and high-rate experiments.
   const cues=[
-    {rise:105, drop:461, bottom:483, recovered:523},
+    {rise:105, drop:461, bottom:483},
     {rise:95},
-    {rise:51, drop:345, bottom:363, recovered:385},
-    {rise:79, drop:427, bottom:451, recovered:495}
+    {rise:51, drop:345, bottom:363},
+    {rise:79, drop:427, bottom:451}
   ];
   const settings=$$('#legend button').map(button=>{
     const id=Number(button.dataset.series), trace=traces[id];
@@ -590,9 +590,8 @@ function setupChart() {
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
 
-  // Advance by iteration, not path length. The rapid vertical strokes use a
-  // short, fixed duration regardless of the size of the accuracy change.
-  const plungeMs=56, reboundMs=92;
+  // Keep the plunge sharp, then hold the minimum while the sparks disperse.
+  const plungeMs=56, valleyHoldMs=240;
   const cruise=.22, blendMs=180, brakeMs=1250, brakePower=1.5;
   // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
   // iteration and the distance travelled, with no speed jump into the slowdown.
@@ -629,11 +628,12 @@ function setupChart() {
     ms-=95;
     if(ms<plungeMs) return {x:s.drop+(s.bottom-s.drop)*ms/plungeMs,phase:'drop',charge:1};
     ms-=plungeMs;
-    if(ms<reboundMs) return {x:s.bottom+(s.recovered-s.bottom)*ms/reboundMs,phase:'rebound',age:ms};
-    // Mirror the approach in time and distance, keeping the same tail duration.
-    const remaining=600-s.recovered;
-    const tailMs=Math.max(1100,remaining/.1);
-    const u=Math.min(1,(ms-reboundMs)/tailMs);
+    if(ms<valleyHoldMs) return {x:s.bottom,phase:'valley',age:ms};
+    // Mirror the approach from the minimum all the way to step 600.
+    // Allow at least two seconds and limit average speed to 85 iterations/s.
+    const remaining=600-s.bottom;
+    const tailMs=Math.max(2000,remaining/.085);
+    const u=Math.min(1,(ms-valleyHoldMs)/tailMs);
     return {x:600-remaining*brakeProgress(1-u),phase:'accelerate',age:ms};
   }
 
@@ -741,7 +741,7 @@ function setupChart() {
       attr(underlay,'d',active.d+' L'+sx(active.trace[active.trace.length-1][0])+' 189 H47 Z');
       if(active.bottom) {
         const y=interpolate(active.trace,active.bottom);
-        const segment=active.trace.filter(([x])=>x>=active.drop && x<=active.recovered);
+        const segment=active.trace.filter(([x])=>x>=active.drop && x<=active.bottom);
         attr(strike,'d','M'+segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
         const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
         attr(low,'transform',origin);
@@ -782,9 +782,9 @@ function setupChart() {
     if(lastTime!=null) {
       const dt=Math.min(48,time-lastTime);
       const next=timeline(active,elapsed+dt);
-      // Show the minimum for a frame even if it falls between refreshes.
+      // Start the full hold and flash together on the first frame at the minimum.
       elapsed+=dt;
-      if(next.phase==='rebound' && next.age<dt-1e-6) elapsed+=1e-6-next.age;
+      if(next.phase==='valley' && next.age<dt-1e-6) elapsed+=1e-6-next.age;
     }
     lastTime=time;
     paint();
