@@ -136,13 +136,16 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 .grid path{stroke:#d6dde1;stroke-dasharray:4 4;fill:none}
 #series path{stroke:var(--series);fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 #series path[data-series="1"]{stroke-dasharray:8 4;stroke-width:3}
-#series path.reference{opacity:.82;stroke-width:2.5}
+#series path.reference{opacity:calc(.82 * var(--context-opacity,1));stroke-width:2.5}
 #series path.featured{stroke-width:3.3;clip-path:url(#drawclip)}
+#plot.focusing .featured{stroke:url(#surge-ink)}
+#surge-ink stop:first-child{stop-opacity:var(--context-opacity,1)}
+#underlay,#inspection circle.reference{opacity:var(--context-opacity,1)}
 #strike{fill:none;stroke:#fff9d6;stroke-width:1.65;stroke-linejoin:round}
 #inspection line{stroke:#65707b;stroke-dasharray:4 4}
 #inspection circle,#low circle{fill:var(--series);stroke:#fff;stroke-width:2}
 #beacon{fill-opacity:.18;stroke:none!important}
-#wash,#burst{color:var(--series)}
+#wash,#burst,#surge-ink{color:var(--series)}
 #low rect{fill:var(--series)}
 #low path{stroke:var(--series);stroke-width:1.4;fill:none}
 #low text{font:600 15px var(--mono);fill:white}
@@ -380,6 +383,9 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             <defs>
               <clipPath id="plotclip"><rect x="47" y="5" width="485" height="184"/></clipPath>
               <clipPath id="drawclip"><rect id="reveal" x="47" y="5" width="485" height="184"/></clipPath>
+              <linearGradient id="surge-ink" gradientUnits="userSpaceOnUse" y1="0" y2="0">
+                <stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor"/>
+              </linearGradient>
               <linearGradient id="wash" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".1"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>
               <radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ffe493" stop-opacity=".95"/><stop offset="1" stop-color="#ffac30" stop-opacity="0"/></radialGradient>
             </defs>
@@ -551,6 +557,7 @@ function setupChart() {
   const slider=$('#iteration'), compare=$('#compare'), reveal=$('#reveal');
   const reset=$('#reset-plot'), strike=$('#strike');
   const cursor=$('#inspection line'), beacon=$('#beacon'), low=$('#low');
+  const plot=$('#plot'), surgeInk=$('#surge-ink');
   const underlay=$('#underlay'), burst=$('#burst'), status=$('#play-status');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const sx=x=>47+x*485/600, sy=y=>17+(100-y)*2.7;
@@ -567,13 +574,13 @@ function setupChart() {
     const [a,b]=trace[hi-1], [c,d]=trace[hi];
     return b+(x-a)*(d-b)/(c-a);
   }
-  // Cue points are iteration numbers in Fig. 1. The late minimum is distinct
-  // from the early oscillations of the momentum and high-rate experiments.
+  // Each drop starts on the flat shoulder before the first visible downturn.
+  // Restore the other traces once this one reaches its plateau again.
   const cues=[
-    {rise:105, drop:461, bottom:483},
+    {rise:105, drop:435, bottom:483, recovered:521},
     {rise:95},
-    {rise:51, drop:345, bottom:363},
-    {rise:79, drop:427, bottom:451}
+    {rise:51, drop:335, bottom:363, recovered:383},
+    {rise:79, drop:397, bottom:451, recovered:495}
   ];
   const settings=$$('#legend button').map(button=>{
     const id=Number(button.dataset.series), trace=traces[id];
@@ -686,8 +693,21 @@ function setupChart() {
     }
   }
 
+  // Use the playhead for both fades so pausing also freezes the contrast.
+  function focusSurge(phase) {
+    let t=0;
+    if(active?.bottom && phase!=='idle') {
+      const fadeIn=(pos-active.drop+13)/13;
+      const fadeOut=(active.recovered+20-pos)/20;
+      t=Math.max(0,Math.min(1,fadeIn,fadeOut));
+    }
+    plot.classList.toggle('focusing',t>0);
+    if(t>0) plot.style.setProperty('--context-opacity',1-.78*t*t*(3-2*t));
+    else plot.style.removeProperty('--context-opacity');
+  }
   function draw(x,charge=0,age=null,phase='idle') {
     pos=Math.min(600,Math.max(1,x));
+    focusSurge(phase);
     const step=Math.round(pos), px=sx(pos);
     $('#fig1').dataset.phase=phase;
     slider.value=step;
@@ -740,6 +760,7 @@ function setupChart() {
       attr(s.dot,'visibility',shown?'visible':'hidden');
       s.line.classList.toggle('featured',chosen);
       s.line.classList.toggle('reference',moving&&!chosen);
+      s.dot.classList.toggle('reference',moving&&!chosen);
       s.item.hidden=!shown;
       s.caption.textContent=s.button.textContent+' ≈ ';
     }
@@ -756,6 +777,9 @@ function setupChart() {
       attr(underlay,'d',active.d+' L'+sx(active.trace[active.trace.length-1][0])+' 189 H47 Z');
       if(active.bottom) {
         const y=interpolate(active.trace,active.bottom);
+        surgeInk.dataset.series=active.id;
+        attr(surgeInk,'x1',sx(active.drop-24));
+        attr(surgeInk,'x2',sx(active.drop-4));
         attr(strike,'d','M'+active.segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
         const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
         attr(low,'transform',origin);
