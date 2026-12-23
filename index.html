@@ -574,8 +574,17 @@ function setupChart() {
     const [a,b]=trace[hi-1], [c,d]=trace[hi];
     return b+(x-a)*(d-b)/(c-a);
   }
-  // Each drop starts on the flat shoulder before the first visible downturn.
-  // Restore the other traces once this one reaches its plateau again.
+  // Count only movement in the direction of the current leg. Flat stretches
+  // and small reversals in the measured trace should not reverse the fade.
+  function verticalProgress(points,direction) {
+    let total=0;
+    const distances=points.map(([step,y],i)=>{
+      if(i) total+=Math.max(0,direction*(y-points[i-1][1]));
+      return [step,total];
+    });
+    return distances.map(([step,distance])=>[step,distance/(total||1)]);
+  }
+  // The two shoulders and the minimum bound each surge.
   const cues=[
     {rise:105, drop:435, bottom:483, recovered:521},
     {rise:95},
@@ -596,20 +605,18 @@ function setupChart() {
     // Map distance along the plotted descent back to the original iteration.
     // This lets the tip gain speed even where the measured slope changes.
     const segment=cue.drop ? trace.filter(([x])=>x>=cue.drop && x<=cue.bottom) : [];
-    // Count only downward movement. Flat stretches and small upward ticks
-    // in the measured trace should neither start nor reverse the fade.
-    const fallDepth=[];
-    let length=0, totalFall=0;
+    let length=0;
     const descent=segment.map(([x,y],i)=>{
       if(i) {
         const [a,b]=segment[i-1];
         length+=Math.hypot(sx(x)-sx(a),sy(y)-sy(b));
-        totalFall+=Math.max(0,b-y);
       }
-      fallDepth.push([x,totalFall]);
       return [length,x];
     });
-    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,fallDepth,totalFall,...cue};
+    const climb=cue.bottom ? trace.filter(([x])=>x>=cue.bottom && x<=cue.recovered) : [];
+    const fallProgress=verticalProgress(segment,-1);
+    const climbProgress=verticalProgress(climb,1);
+    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,fallProgress,climbProgress,...cue};
   });
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
@@ -701,12 +708,9 @@ function setupChart() {
   // Use the playhead for both fades so pausing also freezes the contrast.
   function focusSurge(phase) {
     let t=0;
-    if(phase==='drop') {
-      t=interpolate(active.fallDepth,pos)/active.totalFall;
-    } else if(phase==='valley' || phase==='accelerate') {
-      const u=Math.max(0,Math.min(1,(active.recovered+20-pos)/20));
-      t=u*u*(3-2*u);
-    }
+    if(phase==='drop') t=interpolate(active.fallProgress,pos);
+    else if(phase==='valley') t=1;
+    else if(phase==='accelerate' && pos<active.recovered) t=1-interpolate(active.climbProgress,pos);
     plot.classList.toggle('focusing',t>0);
     if(t>0) plot.style.setProperty('--context-opacity',1-.78*t);
     else plot.style.removeProperty('--context-opacity');
