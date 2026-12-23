@@ -136,11 +136,11 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 .grid path{stroke:#d6dde1;stroke-dasharray:4 4;fill:none}
 #series path{stroke:var(--series);fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 #series path[data-series="1"]{stroke-dasharray:8 4;stroke-width:3}
-#series path.reference{opacity:calc(.82 * var(--context-opacity,1));stroke-width:2.5}
+#series path.reference{stroke-width:2.5}
 #series path.featured{stroke-width:3.3;clip-path:url(#drawclip)}
 #plot.focusing .featured{stroke:url(#surge-ink)}
 #surge-ink stop:first-child{stop-opacity:var(--context-opacity,1)}
-#underlay,#inspection circle.reference{opacity:var(--context-opacity,1)}
+#underlay,#series path.reference,#inspection circle.reference{opacity:var(--context-opacity,1)}
 #strike{fill:none;stroke:#fff9d6;stroke-width:1.65;stroke-linejoin:round}
 #inspection line{stroke:#65707b;stroke-dasharray:4 4}
 #inspection circle,#low circle{fill:var(--series);stroke:#fff;stroke-width:2}
@@ -596,15 +596,20 @@ function setupChart() {
     // Map distance along the plotted descent back to the original iteration.
     // This lets the tip gain speed even where the measured slope changes.
     const segment=cue.drop ? trace.filter(([x])=>x>=cue.drop && x<=cue.bottom) : [];
-    let length=0;
+    // Count only downward movement. Flat stretches and small upward ticks
+    // in the measured trace should neither start nor reverse the fade.
+    const fallDepth=[];
+    let length=0, totalFall=0;
     const descent=segment.map(([x,y],i)=>{
       if(i) {
         const [a,b]=segment[i-1];
         length+=Math.hypot(sx(x)-sx(a),sy(y)-sy(b));
+        totalFall+=Math.max(0,b-y);
       }
+      fallDepth.push([x,totalFall]);
       return [length,x];
     });
-    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,...cue};
+    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,fallDepth,totalFall,...cue};
   });
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
@@ -696,13 +701,14 @@ function setupChart() {
   // Use the playhead for both fades so pausing also freezes the contrast.
   function focusSurge(phase) {
     let t=0;
-    if(active?.bottom && phase!=='idle') {
-      const fadeIn=(pos-active.drop+13)/13;
-      const fadeOut=(active.recovered+20-pos)/20;
-      t=Math.max(0,Math.min(1,fadeIn,fadeOut));
+    if(phase==='drop') {
+      t=interpolate(active.fallDepth,pos)/active.totalFall;
+    } else if(phase==='valley' || phase==='accelerate') {
+      const u=Math.max(0,Math.min(1,(active.recovered+20-pos)/20));
+      t=u*u*(3-2*u);
     }
     plot.classList.toggle('focusing',t>0);
-    if(t>0) plot.style.setProperty('--context-opacity',1-.78*t*t*(3-2*t));
+    if(t>0) plot.style.setProperty('--context-opacity',1-.78*t);
     else plot.style.removeProperty('--context-opacity');
   }
   function draw(x,charge=0,age=null,phase='idle') {
