@@ -728,31 +728,26 @@ function setupChart() {
   // The comparison stream stays in the empty space below the final plateau.
   const stream=$('#ghost-stream'), flying=[];
   const random=(min,max)=>min+Math.random()*(max-min);
-  let streamFrame=0, nextGhost=null, inView=true;
-  function planGhost() {
-    const size=random(.31,.54);
-    // Allow 48 units on either side for the tilted mascot and its punctuation.
-    const room=31-48*size, sway=room*random(.45,1);
-    return {size,sway,center:496+random(sway-room,room-sway),
-      phase:random(0,2*Math.PI),turn:random(.55,1.55)*2*Math.PI,
-      tilt:random(4,10),face:Math.random()<.5?-1:1,
-      speed:random(33,41),rise:random(88,101),start:0};
+  const spawnMs=1000;
+  let streamFrame=0, nextSpawn=null, inView=true;
+  function spawnGhost(start) {
+    const face=Math.random()<.5?-1:1;
+    // Offset the punctuation so even the largest ghost can use the full sway range.
+    flying.push({start,el:svg('use',{href:'#ghost-art'},stream),
+      face,center:497-4*face,size:random(.31,.54),sway:random(2.5,9.5),
+      speed:random(33,41),rise:random(88,101),tilt:random(4,10),
+      phase:random(0,2*Math.PI),turn:random(.55,1.55)*2*Math.PI});
   }
   function drift(now) {
-    if(now>=nextGhost.start) {
-      const g=nextGhost;
-      g.start=now;
-      g.el=svg('use',{href:'#ghost-art'},stream);
-      flying.push(g);
-      nextGhost=planGhost();
-      // Leave room between the tail and the next exclamation mark, even
-      // when the following ghost rises faster than the one ahead of it.
-      const spacing=(31*g.size+44*nextGhost.size)/g.speed;
-      const catchUp=Math.max(0,g.rise/g.speed-g.rise/nextGhost.speed);
-      nextGhost.start=now+1000*Math.max(random(.62,1.48),spacing+catchUp);
+    if(nextSpawn===null) nextSpawn=now;
+    if(now>=nextSpawn) {
+      // Keep the original cadence across late frames without replaying missed ghosts.
+      const start=now-(now-nextSpawn)%spawnMs;
+      spawnGhost(start);
+      nextSpawn=start+spawnMs;
     }
     for(let i=flying.length-1;i>=0;i--) {
-      const g=flying[i], u=(now-g.start)*g.speed/(1000*g.rise);
+      const g=flying[i], age=now-g.start, u=age*g.speed/(1000*g.rise);
       if(u>=1) {
         g.el.remove();
         flying.splice(i,1);
@@ -760,7 +755,7 @@ function setupChart() {
       }
       const angle=g.phase+g.turn*u;
       const x=g.center+g.sway*Math.sin(angle), y=169-g.rise*u;
-      const t=Math.min(1,u/.16,(1-u)/.29), fade=t*t*(3-2*t);
+      const t=Math.min(1,age/400,(1-u)/.29), fade=t*t*(3-2*t);
       const scale=g.size*(.48+.52*fade);
       attr(g.el,'transform',`translate(${x} ${y}) rotate(${g.tilt*Math.cos(angle)}) scale(${scale*g.face} ${scale})`);
       attr(g.el,'opacity',.95*fade);
@@ -770,12 +765,11 @@ function setupChart() {
   function syncStream() {
     const running=mode==='overview' && inView && !document.hidden && !reduced.matches;
     if(running && !streamFrame) {
-      nextGhost=planGhost();
       streamFrame=requestAnimationFrame(drift);
     } else if(!running && streamFrame) {
       cancelAnimationFrame(streamFrame);
       streamFrame=0;
-      nextGhost=null;
+      nextSpawn=null;
       flying.length=0;
       stream.replaceChildren();
     }
