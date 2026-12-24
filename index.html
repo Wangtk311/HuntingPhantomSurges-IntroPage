@@ -381,6 +381,20 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <div class="plot-area">
           <svg id="plot" role="img" aria-label="Average test accuracy versus training iteration" viewBox="0 0 550 214">
             <defs>
+              <!-- The mascot from assets/ghost.svg, centered without the static trail. -->
+              <g id="ghost-art" transform="translate(-129 -44)" fill="none">
+                <g transform="translate(101 16) scale(.161)" stroke="#142e45" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 326C40 306 49 249 49 173C49 81 107 1 192 1C284 1 345 73 345 170C345 282 254 344 123 344C80 344 32 339 1 326Z" fill="#fff"/>
+                  <path d="M18 325Q60 297 65 202C76 150 90 94 137 61Q206 9 279 48C182 -39 63 25 55 175Q52 291 18 325M18 325C78 318 158 306 214 290Q320 249 337 140Q359 367 18 325" fill="#ddecf5" stroke="none"/>
+                  <path d="M149 222C150 248 159 274 174 274C188 274 191 248 189 218M261 218C258 243 261 274 275 274C289 274 299 245 301 222" fill="white"/>
+                  <g stroke="none" fill="#142e45"><ellipse cx="185" cy="94" rx="12" ry="16"/><ellipse cx="267" cy="94" rx="12" ry="16"/></g>
+                  <path d="M207 143H249" stroke-width="16"/>
+                  <path d="M148 120h15m128 0h15" stroke="#ec9b8a"/>
+                </g>
+                <g transform="translate(163 12) rotate(21)" fill="#be432d">
+                  <rect x="-2" y="-10" width="4" height="15" rx="2"/><circle cy="11" r="2.3"/>
+                </g>
+              </g>
               <clipPath id="plotclip"><rect x="47" y="5" width="485" height="184"/></clipPath>
               <clipPath id="drawclip"><rect id="reveal" x="47" y="5" width="485" height="184"/></clipPath>
               <linearGradient id="surge-ink" gradientUnits="userSpaceOnUse" y1="0" y2="0">
@@ -683,7 +697,20 @@ function setupChart() {
       stroke:color,fill:color,'stroke-width':i%3===0?.8:2.3,'stroke-linecap':'round'},burst);
     return {el,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-11,life:225+(i*71%218)};
   });
+  const ghost=svg('use',{id:'phantom',href:'#ghost-art','pointer-events':'none','aria-hidden':'true'},burst);
+  function floatGhost(age,phase) {
+    // Share the impact origin and playhead with the sparks, including on pause.
+    const floating=phase==='valley' && !reduced.matches;
+    attr(ghost,'display',floating?'inline':'none');
+    if(!floating) return;
+    const u=age/valleyHoldMs, glide=1-(1-u)**1.6;
+    // Keep the exclamation mark inside the plot even for the rightmost dip.
+    const x=25+35*glide, y=-15-14*u-4*Math.sin(Math.PI*u);
+    attr(ghost,'transform',`translate(${x} ${y}) rotate(${-8*(1-u)}) scale(${.45+.35*glide})`);
+    attr(ghost,'opacity',1-u**2.5);
+  }
   function sparks(age,phase) {
+    floatGhost(age,phase);
     const lit=phase==='drop'||(age!=null && age<165);
     attr(strike,'visibility',lit?'visible':'hidden');
     if(lit) attr(strike,'opacity',age==null ? .96 : 1-age/165);
