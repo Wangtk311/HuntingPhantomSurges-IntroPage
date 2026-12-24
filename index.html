@@ -141,20 +141,6 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 #ghost-stream{display:none}
 @media screen and (prefers-reduced-motion:no-preference){
  #fig1[data-mode="overview"] #ghost-stream{display:inline}
- :where(#fig1[data-mode="overview"]) #ghost-stream>g{--sway:-10px;animation:float-up 4s linear infinite backwards}
- #ghost-stream>g:nth-child(2){--sway:12px;animation-delay:1s}
- #ghost-stream>g:nth-child(3){--sway:-8px;animation-delay:2s}
- #ghost-stream>g:nth-child(4){--sway:9px;animation-delay:3s}
-}
-@keyframes float-up{
- 0%{opacity:0;transform:translate(0,171px) rotate(-8deg) scale(.42)}
- 9%{opacity:.95;transform:translate(calc(var(--sway)*.7),157px) rotate(1deg) scale(.88)}
- 18%{transform:translate(var(--sway),144px) rotate(7deg) scale(1)}
- 27%{transform:translate(calc(var(--sway)*.72),131px) rotate(5deg) scale(1.04)}
- 45%{transform:translate(calc(var(--sway)*-.72),104px) rotate(-6deg) scale(1.06)}
- 54%{opacity:.9;transform:translate(calc(var(--sway)*-1),91px) rotate(-8deg) scale(1)}
- 63%{transform:translate(calc(var(--sway)*-.68),78px) rotate(-4deg) scale(.93)}
- 75%,100%{opacity:0;transform:translate(calc(var(--sway)*.3),61px) rotate(5deg) scale(.75)}
 }
 #series path{stroke:var(--series);fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 #series path[data-series="1"]{stroke-dasharray:8 4;stroke-width:3}
@@ -417,6 +403,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
                 </g>
               </g>
               <clipPath id="plotclip"><rect x="47" y="5" width="485" height="184"/></clipPath>
+              <clipPath id="ghost-space"><rect x="464" y="48" width="66" height="134"/></clipPath>
               <clipPath id="drawclip"><rect id="reveal" x="47" y="5" width="485" height="184"/></clipPath>
               <linearGradient id="surge-ink" gradientUnits="userSpaceOnUse" y1="0" y2="0">
                 <stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor"/>
@@ -432,12 +419,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             <g clip-path="url(#plotclip)">
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
               <!-- Step 550. Keep the stream behind every trace and inspection marker. -->
-              <g id="ghost-stream" transform="translate(492 0)" pointer-events="none" aria-hidden="true">
-                <g><use href="#ghost-art" transform="scale(.46)"/></g>
-                <g><use href="#ghost-art" transform="scale(-.38 .38)"/></g>
-                <g><use href="#ghost-art" transform="scale(.49)"/></g>
-                <g><use href="#ghost-art" transform="scale(-.42 .42)"/></g>
-              </g>
+              <g id="ghost-stream" clip-path="url(#ghost-space)" pointer-events="none" aria-hidden="true"></g>
               <g id="series"></g>
               <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
               <g id="burst" visibility="hidden" pointer-events="none" aria-hidden="true"></g>
@@ -743,6 +725,61 @@ function setupChart() {
     const fade=Math.max(0,age-valleyHoldMs)/ghostFadeMs;
     attr(ghost,'opacity',1-fade*fade*(3-2*fade));
   }
+  // The comparison stream stays in the empty space below the final plateau.
+  const stream=$('#ghost-stream'), flying=[];
+  const random=(min,max)=>min+Math.random()*(max-min);
+  let streamFrame=0, nextGhost=null, inView=true;
+  function planGhost() {
+    const size=random(.31,.54);
+    // Allow 48 units on either side for the tilted mascot and its punctuation.
+    const room=31-48*size, sway=room*random(.45,1);
+    return {size,sway,center:496+random(sway-room,room-sway),
+      phase:random(0,2*Math.PI),turn:random(.55,1.55)*2*Math.PI,
+      tilt:random(4,10),face:Math.random()<.5?-1:1,
+      speed:random(33,41),rise:random(88,101),start:0};
+  }
+  function drift(now) {
+    if(now>=nextGhost.start) {
+      const g=nextGhost;
+      g.start=now;
+      g.el=svg('use',{href:'#ghost-art'},stream);
+      flying.push(g);
+      nextGhost=planGhost();
+      // Leave room between the tail and the next exclamation mark, even
+      // when the following ghost rises faster than the one ahead of it.
+      const spacing=(31*g.size+44*nextGhost.size)/g.speed;
+      const catchUp=Math.max(0,g.rise/g.speed-g.rise/nextGhost.speed);
+      nextGhost.start=now+1000*Math.max(random(.62,1.48),spacing+catchUp);
+    }
+    for(let i=flying.length-1;i>=0;i--) {
+      const g=flying[i], u=(now-g.start)*g.speed/(1000*g.rise);
+      if(u>=1) {
+        g.el.remove();
+        flying.splice(i,1);
+        continue;
+      }
+      const angle=g.phase+g.turn*u;
+      const x=g.center+g.sway*Math.sin(angle), y=169-g.rise*u;
+      const t=Math.min(1,u/.16,(1-u)/.29), fade=t*t*(3-2*t);
+      const scale=g.size*(.48+.52*fade);
+      attr(g.el,'transform',`translate(${x} ${y}) rotate(${g.tilt*Math.cos(angle)}) scale(${scale*g.face} ${scale})`);
+      attr(g.el,'opacity',.95*fade);
+    }
+    streamFrame=requestAnimationFrame(drift);
+  }
+  function syncStream() {
+    const running=mode==='overview' && inView && !document.hidden && !reduced.matches;
+    if(running && !streamFrame) {
+      nextGhost=planGhost();
+      streamFrame=requestAnimationFrame(drift);
+    } else if(!running && streamFrame) {
+      cancelAnimationFrame(streamFrame);
+      streamFrame=0;
+      nextGhost=null;
+      flying.length=0;
+      stream.replaceChildren();
+    }
+  }
   function sparks(age,phase) {
     const lit=phase==='drop'||(age!=null && age<165);
     attr(strike,'visibility',lit?'visible':'hidden');
@@ -866,6 +903,7 @@ function setupChart() {
       }
     } else underlay.removeAttribute('d');
     $('#fig1').dataset.mode=mode;
+    syncStream();
   }
   function refresh() {
     controls();
@@ -950,7 +988,13 @@ function setupChart() {
     const r=$('#plot').getBoundingClientRect();
     draw(Math.round(((e.clientX-r.left)*550/r.width-47)*600/485));
   };
-  document.addEventListener('visibilitychange',()=>{lastTime=null;});
+  document.addEventListener('visibilitychange',()=>{lastTime=null;syncStream();});
+  if('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{
+      inView=entry.isIntersecting;
+      syncStream();
+    }).observe(plot);
+  }
   reduced.addEventListener?.('change',()=>{
     if(reduced.matches && (mode==='playing'||mode==='paused'))finish();
     else refresh();
