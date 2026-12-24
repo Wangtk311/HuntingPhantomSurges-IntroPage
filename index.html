@@ -412,7 +412,10 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
               <g id="series"></g>
               <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
-              <g id="burst" visibility="hidden"></g>
+              <g id="impact" pointer-events="none" aria-hidden="true">
+                <g id="burst" visibility="hidden"></g>
+                <use id="phantom" href="#ghost-art" display="none"/>
+              </g>
             </g>
             <g id="inspection" visibility="hidden">
               <line y1="7" y2="185"/>
@@ -572,6 +575,7 @@ function setupChart() {
   const reset=$('#reset-plot'), strike=$('#strike');
   const cursor=$('#inspection line'), beacon=$('#beacon'), low=$('#low');
   const plot=$('#plot'), surgeInk=$('#surge-ink');
+  const impactGroup=$('#impact'), ghost=$('#phantom');
   const underlay=$('#underlay'), burst=$('#burst'), status=$('#play-status');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const sx=x=>47+x*485/600, sy=y=>17+(100-y)*2.7;
@@ -635,7 +639,7 @@ function setupChart() {
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
 
-  const plungeMs=240, valleyHoldMs=400;
+  const plungeMs=240, valleyHoldMs=400, ghostFadeMs=800;
   const cruise=.22, blendMs=180, brakeMs=1250, brakePower=1.5;
   // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
   // iteration and the distance travelled, with no speed jump into the slowdown.
@@ -697,20 +701,20 @@ function setupChart() {
       stroke:color,fill:color,'stroke-width':i%3===0?.8:2.3,'stroke-linecap':'round'},burst);
     return {el,angle,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-11,life:225+(i*71%218)};
   });
-  const ghost=svg('use',{id:'phantom',href:'#ghost-art','pointer-events':'none','aria-hidden':'true'},burst);
-  function floatGhost(age,phase) {
-    // Share the impact origin and playhead with the sparks, including on pause.
-    const floating=phase==='valley' && !reduced.matches;
+  function floatGhost(age) {
+    // Drift continuously from impact, but only start fading as the curve climbs.
+    const flightMs=valleyHoldMs+ghostFadeMs;
+    const floating=age!=null && age<flightMs && !reduced.matches;
     attr(ghost,'display',floating?'inline':'none');
     if(!floating) return;
-    const u=age/valleyHoldMs, glide=1-(1-u)**1.6;
+    const u=age/flightMs, glide=1-(1-u)**1.6;
     // Keep the exclamation mark inside the plot even for the rightmost dip.
     const x=25+35*glide, y=-15-14*u-4*Math.sin(Math.PI*u);
     attr(ghost,'transform',`translate(${x} ${y}) rotate(${-8*(1-u)}) scale(${.45+.35*glide})`);
-    attr(ghost,'opacity',1-u**2.5);
+    const fade=Math.max(0,age-valleyHoldMs)/ghostFadeMs;
+    attr(ghost,'opacity',1-fade*fade*(3-2*fade));
   }
   function sparks(age,phase) {
-    floatGhost(age,phase);
     const lit=phase==='drop'||(age!=null && age<165);
     attr(strike,'visibility',lit?'visible':'hidden');
     if(lit) attr(strike,'opacity',age==null ? .96 : 1-age/165);
@@ -769,6 +773,7 @@ function setupChart() {
     const marker=active?.bottom && ((age!=null && age>=145) || (mode==='replay' && (step===600 || step===active.bottom)));
     attr(low,'visibility',marker?'visible':'hidden');
     sparks(age,phase);
+    floatGhost(age);
   }
   function controls() {
     const moving=mode==='playing'||mode==='paused';
@@ -820,7 +825,7 @@ function setupChart() {
         attr(strike,'d','M'+active.segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
         const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
         attr(low,'transform',origin);
-        attr(burst,'transform',origin);
+        attr(impactGroup,'transform',origin);
         // Move the callout left of every visible dip so it never hides a prior trace.
         const firstDip=Math.min(...visible.filter(s=>s.bottom).map(s=>s.bottom));
         const offset=sx(firstDip)-sx(active.bottom);
