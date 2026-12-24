@@ -635,7 +635,7 @@ function setupChart() {
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
 
-  const plungeMs=240, valleyHoldMs=240;
+  const plungeMs=240, valleyHoldMs=400;
   const cruise=.22, blendMs=180, brakeMs=1250, brakePower=1.5;
   // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
   // iteration and the distance travelled, with no speed jump into the slowdown.
