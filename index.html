@@ -415,10 +415,10 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
               <g id="series"></g>
               <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
-              <g id="impact" pointer-events="none" aria-hidden="true">
-                <g id="burst" visibility="hidden"></g>
-                <use id="phantom" href="#ghost-art" display="none"/>
-              </g>
+              <g id="burst" visibility="hidden" pointer-events="none" aria-hidden="true"></g>
+            </g>
+            <g id="ghost-origin" pointer-events="none" aria-hidden="true">
+              <use id="phantom" href="#ghost-art" display="none"/>
             </g>
             <g id="inspection" visibility="hidden">
               <line y1="7" y2="185"/>
@@ -578,7 +578,7 @@ function setupChart() {
   const reset=$('#reset-plot'), strike=$('#strike');
   const cursor=$('#inspection line'), beacon=$('#beacon'), low=$('#low');
   const plot=$('#plot'), surgeInk=$('#surge-ink');
-  const impactGroup=$('#impact'), ghost=$('#phantom');
+  const ghostOrigin=$('#ghost-origin'), ghost=$('#phantom');
   const underlay=$('#underlay'), burst=$('#burst'), status=$('#play-status');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const sx=x=>47+x*485/600, sy=y=>17+(100-y)*2.7;
@@ -711,9 +711,10 @@ function setupChart() {
     attr(ghost,'display',floating?'inline':'none');
     if(!floating) return;
     const u=age/flightMs, glide=1-(1-u)**1.6;
-    // Keep the exclamation mark inside the plot even for the rightmost dip.
-    const x=25+35*glide, y=-15-14*u-4*Math.sin(Math.PI*u);
-    attr(ghost,'transform',`translate(${x} ${y}) rotate(${-8*(1-u)}) scale(${.45+.35*glide})`);
+    // Grow most while still opaque, leaving room for the exclamation mark.
+    const scale=.45+.9*(1-(1-u)**2.5);
+    const x=25+30*glide, y=-15-22*u-4*Math.sin(Math.PI*u);
+    attr(ghost,'transform',`translate(${x} ${y}) rotate(${-8*(1-u)}) scale(${scale})`);
     const fade=Math.max(0,age-valleyHoldMs)/ghostFadeMs;
     attr(ghost,'opacity',1-fade*fade*(3-2*fade));
   }
@@ -828,7 +829,8 @@ function setupChart() {
         attr(strike,'d','M'+active.segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
         const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
         attr(low,'transform',origin);
-        attr(impactGroup,'transform',origin);
+        attr(burst,'transform',origin);
+        attr(ghostOrigin,'transform',origin);
         // Move the callout left of every visible dip so it never hides a prior trace.
         const firstDip=Math.min(...visible.filter(s=>s.bottom).map(s=>s.bottom));
         const offset=sx(firstDip)-sx(active.bottom);
