@@ -827,15 +827,21 @@ function setupChart() {
     draw(now.x,now.charge,now.age,now.phase);
   }
   function tick(time) {
+    let impact=false;
     if(lastTime!=null) {
       const dt=Math.min(48,time-lastTime);
       const next=timeline(active,elapsed+dt);
-      // Start the full hold and flash together on the first frame at the minimum.
+      // Only crossing into the valley counts. Repainting or resuming there
+      // must not repeat the flash or the vibration.
+      impact=next.phase==='valley' && next.age<dt-1e-6;
       elapsed+=dt;
-      if(next.phase==='valley' && next.age<dt-1e-6) elapsed+=1e-6-next.age;
+      if(impact) elapsed+=1e-6-next.age;
     }
     lastTime=time;
     paint();
+    if(impact && !document.hidden && !reduced.matches) {
+      try { navigator.vibrate?.(40); } catch { /* Haptics may be blocked by the browser. */ }
+    }
     if(mode==='playing') frame=requestAnimationFrame(tick);
   }
   function choose(s) {
