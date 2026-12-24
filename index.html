@@ -138,6 +138,24 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 #plot{display:block;width:100%;height:auto;overflow:visible}
 .grid text{fill:#506574;font:500 13px var(--mono)}
 .grid path{stroke:#d6dde1;stroke-dasharray:4 4;fill:none}
+#ghost-stream{display:none}
+@media screen and (prefers-reduced-motion:no-preference){
+ #fig1[data-mode="overview"] #ghost-stream{display:inline}
+ :where(#fig1[data-mode="overview"]) #ghost-stream>g{--sway:-10px;animation:float-up 4s linear infinite backwards}
+ #ghost-stream>g:nth-child(2){--sway:12px;animation-delay:1s}
+ #ghost-stream>g:nth-child(3){--sway:-8px;animation-delay:2s}
+ #ghost-stream>g:nth-child(4){--sway:9px;animation-delay:3s}
+}
+@keyframes float-up{
+ 0%{opacity:0;transform:translate(0,171px) rotate(-8deg) scale(.42)}
+ 9%{opacity:.95;transform:translate(calc(var(--sway)*.7),157px) rotate(1deg) scale(.88)}
+ 18%{transform:translate(var(--sway),144px) rotate(7deg) scale(1)}
+ 27%{transform:translate(calc(var(--sway)*.72),131px) rotate(5deg) scale(1.04)}
+ 45%{transform:translate(calc(var(--sway)*-.72),104px) rotate(-6deg) scale(1.06)}
+ 54%{opacity:.9;transform:translate(calc(var(--sway)*-1),91px) rotate(-8deg) scale(1)}
+ 63%{transform:translate(calc(var(--sway)*-.68),78px) rotate(-4deg) scale(.93)}
+ 75%,100%{opacity:0;transform:translate(calc(var(--sway)*.3),61px) rotate(5deg) scale(.75)}
+}
 #series path{stroke:var(--series);fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 #series path[data-series="1"]{stroke-dasharray:8 4;stroke-width:3}
 #series path.reference{stroke-width:2.5}
@@ -413,6 +431,13 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             </g>
             <g clip-path="url(#plotclip)">
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
+              <!-- Step 550. Keep the stream behind every trace and inspection marker. -->
+              <g id="ghost-stream" transform="translate(492 0)" pointer-events="none" aria-hidden="true">
+                <g><use href="#ghost-art" transform="scale(.46)"/></g>
+                <g><use href="#ghost-art" transform="scale(-.38 .38)"/></g>
+                <g><use href="#ghost-art" transform="scale(.49)"/></g>
+                <g><use href="#ghost-art" transform="scale(-.42 .42)"/></g>
+              </g>
               <g id="series"></g>
               <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
               <g id="burst" visibility="hidden" pointer-events="none" aria-hidden="true"></g>
