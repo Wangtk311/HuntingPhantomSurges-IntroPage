@@ -65,7 +65,11 @@ h1 em{color:#c5f3ff}
 .band{background:#e8f4f6}
 .intro{gap:clamp(20px,2.6vw,42px);justify-content:space-between;padding-block:25px}
 .trio{width:clamp(115px,11.3vw,165px);height:auto}
-.takeaway{font:400 clamp(17px,1.52vw,22px)/1.35 var(--serif);color:var(--body);text-align:center;text-wrap:balance}
+.takeaway{font:400 clamp(17px,1.52vw,22px)/1.35 var(--serif);color:var(--body)}
+.takeaway p{display:inline}
+.takeaway,.summary{text-align:justify;text-align-last:start}
+.takeaway:lang(en),.summary:lang(en){-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3}
+.takeaway:lang(zh-CN),.summary:lang(zh-CN){line-break:strict;text-justify:inter-character}
 .takeaway b,.summary em{color:var(--teal)}
 .actions{gap:12px;flex-shrink:0}
 .btn{font-size:16px;font-weight:700;padding:0 22px;min-height:48px;gap:9px;justify-content:center;border-radius:6px;color:#06345e;border:1px solid #86abb7;white-space:nowrap}
@@ -79,7 +83,7 @@ h1 em{color:#c5f3ff}
 .kicker{gap:11px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.11em;font-weight:700;color:var(--teal);font-size:15px;line-height:1}
 .kicker span:first-child{display:grid;place-items:center;background:var(--teal);color:white;width:25px;height:25px;letter-spacing:0;font-size:16px}
 h2{font:700 clamp(30px,2.53vw,40px)/1.1 var(--serif);letter-spacing:-.022em}
-.summary{margin-top:16px;font-size:clamp(16px,1.24vw,18px);line-height:1.63;color:var(--body)}
+.summary{margin-top:16px;font-size:clamp(16px,1.24vw,18px);line-height:1.63;color:var(--body);text-wrap:pretty}
 .summary em{font-weight:700}
 .portrait{position:relative;display:block;width:100%;aspect-ratio:1.68;margin-top:19px;overflow:hidden;border-radius:9px;isolation:isolate;cursor:zoom-in;background:#d7e7eb;color:white}
 .portrait>img,.portrait:after{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 42%}
@@ -220,7 +224,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  .portrait{aspect-ratio:1.42}.person{column-gap:9px}
 }
 @media(max-width:980px){
- .takeaway{text-align:left}.intro{gap:20px}.trio{width:85px}.byline{display:block}
+ .intro{gap:20px}.trio{width:85px}.byline{display:block}
  .affiliation{display:block;border:0;max-width:none;padding:0;margin-top:6px;font-size:14px}
  .mast .art{width:53%;right:-9%}
  .conf{font-size:27px}.person{grid-template-columns:1fr auto;gap:0}
@@ -254,8 +258,7 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  .byline{margin-top:16px}.authors{font-size:16px}.affiliation{max-width:45ch;font-size:13px}
  .intro{display:flex;flex-wrap:wrap;align-items:center;gap:13px 0;padding-block:17px}
  .trio{order:2;width:20%}.intro .actions{order:3}
- .takeaway{width:100%;font-size:17px;text-wrap:pretty;line-height:1.33}
- .takeaway p{display:inline}
+ .takeaway{width:100%;font-size:17px;line-height:1.33}
  .btn{font-size:14px;min-height:42px;padding-inline:14px;gap:6px}.btn .down{display:none}
  .kicker{font-size:13px;margin-bottom:9px;gap:8px}.kicker span:first-child{width:21px;height:21px;font-size:14px}
  h2,:lang(zh-CN) h2{font-size:28px}.summary{font-size:16px;line-height:1.6;margin-top:12px}
@@ -342,7 +345,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <img class="trio" src="assets/trio.svg" width="826" height="348" alt="">
         <div class="takeaway">
           <p data-zh="GAF–ELR 衡量各客户端的梯度跟踪量在全局梯度方向上产生的步长。"><b>GAF–ELR</b> measures each tracker’s step along the global gradient.</p>
-          <p data-zh="我们把集中式训练的稳定性边缘理论推广到去中心化网络，分析网络拓扑如何约束步长。">We extend centralized <b>Edge of Stability</b> theory to bound step sizes by topology.</p>
+          <p data-zh="我们把集中式训练的稳定性边缘理论推广到去中心化网络，分析网络拓扑如何约束步长。">We extend centralized <b>Edge of Stability</b> theory to bound step sizes by&nbsp;topology.</p>
         </div>
         <div class="actions">
           <a class="btn primary" href="#paper" aria-describedby="version"><svg><use href="#doc"/></svg><span data-zh="预览论文">Preview paper</span><svg class="down"><use href="#up"/></svg></a>
@@ -435,7 +438,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <p class="chart-note" data-zh="数值由图 1 估算。动画变速播放，横轴为训练迭代次数。">Values estimated from Fig. 1. Playback speed varies with the curve.</p>
       </figure>
         <div class="summary">
-          <p data-zh="我们用梯度对齐因子衡量每个客户端的梯度跟踪量在全局梯度方向上的投影，进而估计有效学习率。对于确定性 AB-GT，在论文假设下，我们推导了与网络拓扑有关的局部稳定性充分条件。">A client’s gradient tracker can amplify its step along the global gradient. We use the gradient alignment factor to estimate that effective learning rate. For deterministic AB-GT, we derive a topology-dependent sufficient condition for local stability.</p>
+          <p data-zh="我们用梯度对齐因子衡量每个客户端的梯度跟踪量在全局梯度方向上的投影，进而估计有效学习率。对于确定性 AB-GT，在论文假设下，我们推导了与网络拓扑有关的局部稳定性充分条件。">A client’s gradient tracker can amplify its step along the global gradient. We use the gradient alignment factor to estimate that effective learning rate. For deterministic AB-GT, we derive a topology-dependent sufficient con&shy;dition for local stability.</p>
         </div>
       </section>
       <section id="contact" aria-labelledby="contact-title">
