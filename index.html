@@ -163,8 +163,7 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 .axis,.chart-note{font-size:12px;color:var(--muted);text-align:center;margin:5px 0 0}
 #reading{display:flex;align-items:center;justify-content:center;gap:4px 15px;flex-wrap:wrap;border-top:1px solid #e2e9ec;padding-top:12px;margin-top:11px;font:500 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
 #reading[hidden]{display:none}
-#step{min-width:8ch;white-space:nowrap;text-align:center;color:var(--ink)}
-#step:lang(en){min-width:13ch}
+#step{min-width:13ch;white-space:nowrap;text-align:center;color:var(--ink)}
 #reading [data-series]{color:var(--series);white-space:nowrap}
 #reading [data-series]:before{content:"";display:inline-block;background:var(--series);border-radius:50%;width:7px;height:7px;margin:0 5px 1px 0}
 #reading b{display:inline-block;min-width:5.1ch;text-align:right;font-weight:600}
@@ -598,6 +597,7 @@ function setupChart() {
     return el;
   }
   const percent=y=>(Math.round(y*10)/10).toFixed(1)+'%';
+  const iterationLabel=n=>local('Iteration '+n,'第 '+n+' 次迭代');
   function interpolate(trace,x) {
     const hi=Math.max(1,trace.findIndex(([step])=>step>=x));
     const [a,b]=trace[hi-1], [c,d]=trace[hi];
@@ -816,7 +816,7 @@ function setupChart() {
     slider.value=step;
     attr(reveal,'width',(mode==='playing'||mode==='paused')?px-47:485);
     attr(cursor,'x1',px); attr(cursor,'x2',px);
-    const iterationText=local('Iteration ','迭代 ')+step;
+    const iterationText=iterationLabel(step);
     $('#step').textContent=iterationText;
     const desc=[iterationText];
     for (const s of visible) {
@@ -892,12 +892,12 @@ function setupChart() {
         // Move the callout left of every visible dip so it never hides a prior trace.
         const firstDip=Math.min(...visible.filter(s=>s.bottom).map(s=>s.bottom));
         const offset=sx(firstDip)-sx(active.bottom);
-        const width=local(224,178);
+        const width=224;
         attr($('rect',low),'width',width);
         attr($('rect',low),'x',offset-24-width);
         attr($('text',low),'x',offset-24-width/2);
         attr($('path',low),'d','M-5 -3 -17 -14 H'+(offset-26));
-        $('text',low).textContent=local('Iteration '+active.bottom,'第 '+active.bottom+' 次')+' · '+percent(y);
+        $('text',low).textContent=iterationLabel(active.bottom)+' · '+percent(y);
       }
     } else underlay.removeAttribute('d');
     $('#fig1').dataset.mode=mode;
