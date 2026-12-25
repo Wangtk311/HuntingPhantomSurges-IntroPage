@@ -163,7 +163,8 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 .axis,.chart-note{font-size:12px;color:var(--muted);text-align:center;margin:5px 0 0}
 #reading{display:flex;align-items:center;justify-content:center;gap:4px 15px;flex-wrap:wrap;border-top:1px solid #e2e9ec;padding-top:12px;margin-top:11px;font:500 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
 #reading[hidden]{display:none}
-#step{min-width:8ch;text-align:center;color:var(--ink)}
+#step{min-width:8ch;white-space:nowrap;text-align:center;color:var(--ink)}
+#step:lang(en){min-width:13ch}
 #reading [data-series]{color:var(--series);white-space:nowrap}
 #reading [data-series]:before{content:"";display:inline-block;background:var(--series);border-radius:50%;width:7px;height:7px;margin:0 5px 1px 0}
 #reading b{display:inline-block;min-width:5.1ch;text-align:right;font-weight:600}
@@ -418,7 +419,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             </g>
             <g clip-path="url(#plotclip)">
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
-              <!-- Step 550. Keep the stream behind every trace and inspection marker. -->
+              <!-- Iteration 550. Keep the stream behind every trace and inspection marker. -->
               <g id="ghost-stream" clip-path="url(#ghost-space)" pointer-events="none" aria-hidden="true"></g>
               <g id="series"></g>
               <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
@@ -433,8 +434,8 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             </g>
             <g id="low" visibility="hidden">
               <circle r="4.5"/><path d="M-5 -3 -17 -14 H-26"/>
-              <rect x="-190" y="-28" width="166" height="28" rx="6"/>
-              <text x="-107" y="-9" text-anchor="middle"></text>
+              <rect y="-28" height="28" rx="6"/>
+              <text y="-9" text-anchor="middle"></text>
             </g>
           </svg>
           <input type="range" min="1" max="600" value="1" id="iteration" aria-label="Inspect a training iteration" disabled>
@@ -692,7 +693,7 @@ function setupChart() {
     }
     ms-=plungeMs;
     if(ms<valleyHoldMs) return {x:s.bottom,phase:'valley',age:ms};
-    // Mirror the approach from the minimum all the way to step 600.
+    // Mirror the approach from the minimum all the way to iteration 600.
     // Allow at least two seconds and limit average speed to 85 iterations/s.
     const remaining=600-s.bottom;
     const tailMs=Math.max(2000,remaining/.085);
@@ -815,9 +816,9 @@ function setupChart() {
     slider.value=step;
     attr(reveal,'width',(mode==='playing'||mode==='paused')?px-47:485);
     attr(cursor,'x1',px); attr(cursor,'x2',px);
-    const stepText=local('Step ','迭代 ')+step;
-    $('#step').textContent=stepText;
-    const desc=[stepText];
+    const iterationText=local('Iteration ','迭代 ')+step;
+    $('#step').textContent=iterationText;
+    const desc=[iterationText];
     for (const s of visible) {
       const y=interpolate(s.trace,pos);
       attr(s.dot,'cx',px); attr(s.dot,'cy',sy(y));
@@ -891,10 +892,12 @@ function setupChart() {
         // Move the callout left of every visible dip so it never hides a prior trace.
         const firstDip=Math.min(...visible.filter(s=>s.bottom).map(s=>s.bottom));
         const offset=sx(firstDip)-sx(active.bottom);
-        attr($('rect',low),'x',offset-190);
-        attr($('text',low),'x',offset-107);
+        const width=local(224,178);
+        attr($('rect',low),'width',width);
+        attr($('rect',low),'x',offset-24-width);
+        attr($('text',low),'x',offset-24-width/2);
         attr($('path',low),'d','M-5 -3 -17 -14 H'+(offset-26));
-        $('text',low).textContent=local('Step '+active.bottom,'第 '+active.bottom+' 次')+' · '+percent(y);
+        $('text',low).textContent=local('Iteration '+active.bottom,'第 '+active.bottom+' 次')+' · '+percent(y);
       }
     } else underlay.removeAttribute('d');
     $('#fig1').dataset.mode=mode;
@@ -971,7 +974,7 @@ function setupChart() {
     status.textContent=local('All curves cleared.','已清空全部曲线。');
   };
   // Hover only inspects a finished graph. A deliberate drag or key press
-  // leaves playback and inspects the complete trace at the selected step.
+  // leaves playback and inspects the complete trace at the selected iteration.
   slider.oninput=()=>{
     if(mode==='playing'||mode==='paused') {
       stopClock();mode='replay';controls();
@@ -1015,6 +1018,7 @@ function setLanguage(code) {
   $('#language').setAttribute('aria-label',local('切换到中文','Switch to English'));
   $('#photo').setAttribute('aria-label',local('View full photo at Tongji University','查看同济大学校园照'));
   $('#reader').setAttribute('aria-label',local('One-page paper preview','论文预览，共一页'));
+  $('#play-status').textContent='';
   $('.pdf-page').setAttribute('aria-label',local('Hunting Phantom Surges · First-page preview','追踪幽灵尖峰 · 论文首页预览'));
   $$('.dismiss').forEach(el=>el.setAttribute('aria-label',local('Close','关闭')));
   $$('.copy').forEach(el=>{
