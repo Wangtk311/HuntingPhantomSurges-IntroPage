@@ -157,6 +157,15 @@ figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-heigh
 #low rect{fill:var(--series)}
 #low path{stroke:var(--series);stroke-width:1.4;fill:none}
 #low text{font:600 15px var(--mono);fill:white}
+#plot.breathing{--pulse:1}
+linearGradient[data-series]{color:var(--series)}
+.pulse-stop{stop-opacity:calc(.43 + .57 * var(--pulse,1))}
+#pulse-halos path{fill:none;stroke:var(--series);stroke-linejoin:round;stroke-linecap:round;stroke-width:9;opacity:calc(.23 * var(--pulse,0))}
+#plot.breathing #low rect,#plot.breathing #low circle{
+ fill:color-mix(in srgb,var(--series) calc(53% + 47% * var(--pulse)),#0c192a);
+}
+#plot.breathing #low rect{paint-order:stroke;stroke:var(--series);stroke-width:8;stroke-opacity:calc(.26 * var(--pulse))}
+#plot.breathing #low path{stroke-opacity:calc(.43 + .57 * var(--pulse))}
 #iteration{opacity:0;position:absolute;inset:0 auto 0 7%;width:91.2%;height:100%;cursor:crosshair;margin:0;touch-action:pan-y}
 #iteration:disabled{pointer-events:none}
 .plot-area:focus-within{outline:2px solid #307fae}
@@ -420,6 +429,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
               <path id="underlay" clip-path="url(#drawclip)" fill="url(#wash)"/>
               <!-- Iteration 550. Keep the stream behind every trace and inspection marker. -->
               <g id="ghost-stream" clip-path="url(#ghost-space)" pointer-events="none" aria-hidden="true"></g>
+              <g id="pulse-halos" pointer-events="none" aria-hidden="true"></g>
               <g id="series"></g>
               <path id="strike" clip-path="url(#drawclip)" visibility="hidden"/>
               <g id="burst" visibility="hidden" pointer-events="none" aria-hidden="true"></g>
@@ -620,6 +630,20 @@ function setupChart() {
     {rise:51, drop:335, bottom:363, recovered:383},
     {rise:79, drop:397, bottom:451, recovered:495}
   ];
+  // Feather the pulse just beyond each shoulder. The rest of the original
+  // stroke stays opaque, including where two series cross the same x range.
+  function makePulse(id,cue,points) {
+    const pad=4, edge=pad/(cue.recovered-cue.drop+2*pad);
+    const ink=svg('linearGradient',{id:'pulse-ink-'+id,'data-series':id,
+      gradientUnits:'userSpaceOnUse',x1:sx(cue.drop-pad),x2:sx(cue.recovered+pad),y1:0,y2:0},$('defs',plot));
+    for(const offset of [0,edge,1-edge,1]) {
+      const stop=svg('stop',{offset,'stop-color':'currentColor'},ink);
+      if(offset>0 && offset<1) stop.classList.add('pulse-stop');
+    }
+    const halo=svg('path',{'data-series':id,visibility:'hidden',
+      d:'M'+points.map(([x,y])=>sx(x)+' '+sy(y)).join('L')},$('#pulse-halos'));
+    return {ink,halo};
+  }
   const settings=$$('#legend button').map(button=>{
     const id=Number(button.dataset.series), trace=traces[id];
     const d='M'+trace.map(([x,y])=>sx(x).toFixed(3)+' '+sy(y).toFixed(3)).join('L');
@@ -643,9 +667,10 @@ function setupChart() {
       return [length,x];
     });
     const climb=cue.bottom ? trace.filter(([x])=>x>=cue.bottom && x<=cue.recovered) : [];
+    const pulse=cue.bottom ? makePulse(id,cue,segment.concat(climb.slice(1))) : null;
     const fallProgress=verticalProgress(segment,-1);
     const climbProgress=verticalProgress(climb,1);
-    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,fallProgress,climbProgress,...cue};
+    return {id,button,trace,line,dot,item,caption,value,d,segment,descent,fallProgress,climbProgress,pulse,...cue};
   });
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
@@ -731,7 +756,7 @@ function setupChart() {
   const stream=$('#ghost-stream'), flying=[];
   const random=(min,max)=>min+Math.random()*(max-min);
   const spawnMs=1000;
-  let streamFrame=0, nextSpawn=null, inView=true;
+  let effectFrame=0, nextBeat=null, effectTarget=null, inView=true;
   function spawnGhost(start) {
     const face=Math.random()<.5?-1:1;
     // Offset the punctuation so even the largest ghost can use the full sway range.
@@ -741,13 +766,16 @@ function setupChart() {
       phase:random(0,2*Math.PI),turn:random(.55,1.55)*2*Math.PI});
   }
   function drift(now) {
-    if(nextSpawn===null) nextSpawn=now;
-    if(now>=nextSpawn) {
-      // Keep the original cadence across late frames without replaying missed ghosts.
-      const start=now-(now-nextSpawn)%spawnMs;
-      spawnGhost(start);
-      nextSpawn=start+spawnMs;
+    // One clock for the callout, all three surges and the ghost stream.
+    // Skip missed beats on late frames without shifting the phase.
+    if(nextBeat===null) nextBeat=now;
+    if(now>=nextBeat) {
+      const start=now-(now-nextBeat)%spawnMs;
+      if(mode==='overview') spawnGhost(start);
+      nextBeat=start+spawnMs;
     }
+    const phase=(nextBeat-now)/spawnMs;
+    plot.style.setProperty('--pulse',(.5+.5*Math.cos(2*Math.PI*phase)).toFixed(4));
     for(let i=flying.length-1;i>=0;i--) {
       const g=flying[i], age=now-g.start, u=age*g.speed/(1000*g.rise);
       if(u>=1) {
@@ -762,19 +790,28 @@ function setupChart() {
       attr(g.el,'transform',`translate(${x} ${y}) rotate(${g.tilt*Math.cos(angle)}) scale(${scale*g.face} ${scale})`);
       attr(g.el,'opacity',.95*fade);
     }
-    streamFrame=requestAnimationFrame(drift);
+    effectFrame=requestAnimationFrame(drift);
   }
-  function syncStream() {
-    const running=mode==='overview' && inView && !document.hidden && !reduced.matches;
-    if(running && !streamFrame) {
-      streamFrame=requestAnimationFrame(drift);
-    } else if(!running && streamFrame) {
-      cancelAnimationFrame(streamFrame);
-      streamFrame=0;
-      nextSpawn=null;
-      flying.length=0;
-      stream.replaceChildren();
+  function syncEffects() {
+    const motion=inView && !document.hidden && !reduced.matches;
+    let target=null;
+    if(motion && mode==='overview') target='all';
+    if(motion && mode==='replay' && active?.bottom) target=active;
+    if(target===effectTarget) return;
+    effectTarget=target;
+    if(effectFrame) cancelAnimationFrame(effectFrame);
+    nextBeat=null;
+    flying.length=0;
+    stream.replaceChildren();
+    plot.style.removeProperty('--pulse');
+    plot.classList.toggle('breathing',!!target);
+    for(const s of settings) {
+      if(!s.pulse) continue;
+      const on=target==='all' || target===s;
+      s.line.style.stroke=on?'url(#'+s.pulse.ink.id+')':'';
+      attr(s.pulse.halo,'visibility',on?'visible':'hidden');
     }
+    effectFrame=target?requestAnimationFrame(drift):0;
   }
   function sparks(age,phase) {
     const lit=phase==='drop'||(age!=null && age<165);
@@ -832,7 +869,7 @@ function setupChart() {
       }
     }
     attr(slider,'aria-valuetext',desc.join(', '));
-    const marker=active?.bottom && ((age!=null && age>=145) || (mode==='replay' && (step===600 || step===active.bottom)));
+    const marker=active?.bottom && ((age!=null && age>=145) || mode==='replay');
     attr(low,'visibility',marker?'visible':'hidden');
     sparks(age,phase);
     floatGhost(age);
@@ -901,7 +938,7 @@ function setupChart() {
       }
     } else underlay.removeAttribute('d');
     $('#fig1').dataset.mode=mode;
-    syncStream();
+    syncEffects();
   }
   function refresh() {
     controls();
@@ -915,7 +952,7 @@ function setupChart() {
   function finish() {
     stopClock();
     mode='replay';
-    pos=600;
+    pos=active.bottom ?? 600;
     refresh();
     status.textContent=active.button.textContent+' · '+(active.bottom?$('text',low).textContent:slider.getAttribute('aria-valuetext'));
   }
@@ -986,11 +1023,17 @@ function setupChart() {
     const r=$('#plot').getBoundingClientRect();
     draw(Math.round(((e.clientX-r.left)*550/r.width-47)*600/485));
   };
-  document.addEventListener('visibilitychange',()=>{lastTime=null;syncStream();});
+  // Temporary inspection never dismisses the valley label or its pulse.
+  function restoreValley() {
+    if(mode==='replay' && active?.bottom && pos!==active.bottom) draw(active.bottom);
+  }
+  slider.onpointerleave=restoreValley;
+  slider.onblur=restoreValley;
+  document.addEventListener('visibilitychange',()=>{lastTime=null;syncEffects();});
   if('IntersectionObserver' in window) {
     new IntersectionObserver(([entry])=>{
       inView=entry.isIntersecting;
-      syncStream();
+      syncEffects();
     }).observe(plot);
   }
   reduced.addEventListener?.('change',()=>{
