@@ -631,6 +631,7 @@ function setupChart() {
   const underlay=$('#underlay'), burst=$('#burst'), status=$('#play-status');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const sx=x=>47+x*485/600, sy=y=>17+(100-y)*2.7;
+  const clampIteration=x=>Math.min(600,Math.max(1,x));
   const attr=(el,name,value)=>el.setAttribute(name,value);
   function svg(tag,attrs,root) {
     const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -801,9 +802,9 @@ function setupChart() {
   const spawnMs=1000;
   let effectFrame=0, nextBeat=null, effectTarget=null, inView=true;
   const valleys=settings.filter(s=>s.bottom).sort((a,b)=>a.bottom-b.bottom);
-  const stopMs=2*spawnMs, glideMs=460, fadeMs=240;
-  const holdMs=stopMs-glideMs, peakMs=holdMs-fadeMs-spawnMs;
-  let tourTime=0, lastTourFrame=null, inspection=null;
+  const stopMs=2*spawnMs, glideMs=460, fadeInMs=240;
+  const holdMs=stopMs-glideMs, peakMs=300;
+  let tourTime=0, lastTourFrame=null, inspection=null, comparisonLabel=null;
   const smooth=u=>u*u*(3-2*u);
   function comparisonPulse() {
     // Start faint on arrival. Fit two full peaks before the label fades
@@ -814,8 +815,10 @@ function setupChart() {
     return inspection && inspection.ms>0 ? pulse*smooth(1-inspection.ms/glideMs) : pulse;
   }
   function glide(from,to,u) {
-    attr(low,'opacity',0);
-    draw(from+(to-from)*smooth(u));
+    const progress=smooth(u);
+    // During a tour, fade the departing label in step with the cursor's travel.
+    attr(low,'opacity',inspection ? 0 : 1-progress);
+    draw(from+(to-from)*progress);
   }
   function tourValleys(now) {
     const dt=lastTourFrame===null?0:now-lastTourFrame;
@@ -832,14 +835,14 @@ function setupChart() {
       }
       tourTime=inspection.index*stopMs;
       // A manually selected valley already has a visible label.
-      if(inspection.from===inspection.to) tourTime+=fadeMs;
+      if(inspection.from===inspection.to) tourTime+=fadeInMs;
       inspection=null;
     }
     const index=Math.floor(tourTime/stopMs), t=tourTime%stopMs;
     const current=valleys[index];
     if(t<holdMs) {
       if(pos!==current.bottom) draw(current.bottom);
-      attr(low,'opacity',smooth(Math.min(1,t/fadeMs,(holdMs-t)/fadeMs)));
+      attr(low,'opacity',smooth(Math.min(1,t/fadeInMs)));
     } else {
       const next=valleys[(index+1)%valleys.length];
       glide(current.bottom,next.bottom,(t-holdMs)/glideMs);
@@ -937,7 +940,7 @@ function setupChart() {
     else plot.style.removeProperty('--context-opacity');
   }
   function draw(x,charge=0,age=null,phase='idle') {
-    pos=Math.min(600,Math.max(1,x));
+    pos=clampIteration(x);
     focusSurge(phase);
     const step=Math.round(pos), px=sx(pos);
     $('#fig1').dataset.phase=phase;
@@ -961,8 +964,13 @@ function setupChart() {
       }
     }
     attr(slider,'aria-valuetext',desc.join(', '));
-    const valley=mode==='overview' && valleys.find(s=>s.bottom===pos);
-    if(valley) placeCallout(valley);
+    // A moving cursor can cross another valley before reaching its destination.
+    // Keep the label tied to the current stop until the next stop starts.
+    const valley=mode==='overview' && (inspection || reduced.matches
+      ? valleys.find(s=>s.bottom===pos)
+      : valleys[Math.floor(tourTime/stopMs)]);
+    if(valley && valley!==comparisonLabel) placeCallout(valley);
+    comparisonLabel=valley;
     const marker=valley || (active?.bottom && ((age!=null && age>=145) || mode==='replay'));
     attr(low,'visibility',marker?'visible':'hidden');
     sparks(age,phase);
@@ -984,6 +992,7 @@ function setupChart() {
     return origin;
   }
   function controls() {
+    comparisonLabel=null; // Rebuild the caption when the language or visible series changes.
     const moving=mode==='playing'||mode==='paused';
     const empty=visible.length===0;
     reset.disabled=empty;
@@ -1116,11 +1125,13 @@ function setupChart() {
   // Hover only inspects a finished graph. A deliberate drag or key press
   // leaves playback and inspects the complete trace at the selected iteration.
   function inspect(x) {
+    if(mode==='overview') {
+      const from=clampIteration(x);
+      const nearest=valleys.reduce((a,b)=>Math.abs(b.bottom-from)<Math.abs(a.bottom-from)?b:a);
+      inspection={from,to:nearest.bottom,index:valleys.indexOf(nearest),ms:-1500};
+      attr(low,'opacity',1);
+    }
     draw(x);
-    if(mode!=='overview') return;
-    attr(low,'opacity',1);
-    const nearest=valleys.reduce((a,b)=>Math.abs(b.bottom-pos)<Math.abs(a.bottom-pos)?b:a);
-    inspection={from:pos,to:nearest.bottom,index:valleys.indexOf(nearest),ms:-1500};
   }
   slider.oninput=()=>{
     if(mode==='playing'||mode==='paused') {
