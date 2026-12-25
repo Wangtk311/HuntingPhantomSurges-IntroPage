@@ -799,18 +799,18 @@ function setupChart() {
   // The comparison stream stays in the empty space below the final plateau.
   const stream=$('#ghost-stream'), flying=[];
   const random=(min,max)=>min+Math.random()*(max-min);
-  const spawnMs=1000;
-  let effectFrame=0, nextBeat=null, effectTarget=null, inView=true;
+  const pulseMs=1000;
+  let effectFrame=0, pulseStart=null, effectTarget=null, inView=true;
   const valleys=settings.filter(s=>s.bottom).sort((a,b)=>a.bottom-b.bottom);
-  const stopMs=2*spawnMs, glideMs=460, fadeInMs=240;
+  const stopMs=2*pulseMs, glideMs=460, fadeInMs=240;
   const holdMs=stopMs-glideMs, peakMs=300;
   let tourTime=0, lastTourFrame=null, inspection=null, comparisonLabel=null;
   const smooth=u=>u*u*(3-2*u);
   function comparisonPulse() {
     // Start faint on arrival. Fit two full peaks before the label fades
-    // (300 ms and 1300 ms), one ghost interval apart.
-    const t=tourTime%spawnMs;
-    const pulse=smooth(t<peakMs ? t/peakMs : (spawnMs-t)/(spawnMs-peakMs));
+    // (300 ms and 1300 ms), one second apart.
+    const t=tourTime%pulseMs;
+    const pulse=smooth(t<peakMs ? t/peakMs : (pulseMs-t)/(pulseMs-peakMs));
     // Ease back to the faintest point when a manual inspection ends.
     return inspection && inspection.ms>0 ? pulse*smooth(1-inspection.ms/glideMs) : pulse;
   }
@@ -822,6 +822,7 @@ function setupChart() {
   }
   function tourValleys(now) {
     const dt=lastTourFrame===null?0:now-lastTourFrame;
+    let newLabel=lastTourFrame===null || tourTime%stopMs+dt>=stopMs;
     lastTourFrame=now;
     tourTime=(tourTime+dt)%(stopMs*valleys.length);
     if(inspection) {
@@ -835,11 +836,14 @@ function setupChart() {
       }
       tourTime=inspection.index*stopMs;
       // A manually selected valley already has a visible label.
-      if(inspection.from===inspection.to) tourTime+=fadeInMs;
+      newLabel=inspection.from!==inspection.to;
+      if(!newLabel) tourTime+=fadeInMs;
       inspection=null;
     }
     const index=Math.floor(tourTime/stopMs), t=tourTime%stopMs;
     const current=valleys[index];
+    // Spawn once per label. On late frames, match the visible label's age.
+    if(newLabel) spawnGhost(now-t);
     if(t<holdMs) {
       if(pos!==current.bottom) draw(current.bottom);
       attr(low,'opacity',smooth(Math.min(1,t/fadeInMs)));
@@ -857,16 +861,9 @@ function setupChart() {
       phase:random(0,2*Math.PI),turn:random(.55,1.55)*2*Math.PI});
   }
   function drift(now) {
-    // One clock for the callout, all three surges and the ghost stream.
-    // Skip missed beats on late frames without shifting the phase.
-    if(nextBeat===null) nextBeat=now;
-    if(now>=nextBeat) {
-      const start=now-(now-nextBeat)%spawnMs;
-      if(mode==='overview') spawnGhost(start);
-      nextBeat=start+spawnMs;
-    }
+    if(pulseStart===null) pulseStart=now;
     if(mode==='overview') tourValleys(now);
-    const pulse=mode==='overview' ? comparisonPulse() : .5+.5*Math.cos(2*Math.PI*(nextBeat-now)/spawnMs);
+    const pulse=mode==='overview' ? comparisonPulse() : .5+.5*Math.cos(2*Math.PI*(now-pulseStart)/pulseMs);
     plot.style.setProperty('--pulse',pulse.toFixed(4));
     for(let i=flying.length-1;i>=0;i--) {
       const g=flying[i], age=now-g.start, u=age*g.speed/(1000*g.rise);
@@ -892,7 +889,7 @@ function setupChart() {
     if(target===effectTarget) return;
     effectTarget=target;
     if(effectFrame) cancelAnimationFrame(effectFrame);
-    nextBeat=null;
+    pulseStart=null;
     lastTourFrame=null;
     flying.length=0;
     stream.replaceChildren();
