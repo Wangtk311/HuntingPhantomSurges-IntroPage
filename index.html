@@ -800,6 +800,43 @@ function setupChart() {
   const random=(min,max)=>min+Math.random()*(max-min);
   const spawnMs=1000;
   let effectFrame=0, nextBeat=null, effectTarget=null, inView=true;
+  const valleys=settings.filter(s=>s.bottom).sort((a,b)=>a.bottom-b.bottom);
+  const stopMs=2*spawnMs, glideMs=460, fadeMs=240;
+  let tourTime=0, lastTourFrame=null, inspection=null;
+  const smooth=u=>u*u*(3-2*u);
+  function glide(from,to,u) {
+    attr(low,'opacity',0);
+    draw(from+(to-from)*smooth(u));
+  }
+  function tourValleys(now) {
+    const dt=lastTourFrame===null?0:now-lastTourFrame;
+    lastTourFrame=now;
+    if(inspection) {
+      // Let a drag or keyboard inspection finish before rejoining the tour.
+      if(slider.matches(':active, :focus-visible')) return;
+      inspection.ms+=dt;
+      if(inspection.ms<=0) return;
+      if(inspection.from===inspection.to) {
+        // The selected valley is already labelled. Keep its label at full opacity.
+        tourTime+=fadeMs;
+      } else if(inspection.ms<glideMs) {
+        glide(inspection.from,inspection.to,inspection.ms/glideMs);
+        return;
+      }
+      inspection=null;
+    } else {
+      tourTime=(tourTime+dt)%(stopMs*valleys.length);
+    }
+    const index=Math.floor(tourTime/stopMs), t=tourTime%stopMs;
+    const current=valleys[index], holdMs=stopMs-glideMs;
+    if(t<holdMs) {
+      if(pos!==current.bottom) draw(current.bottom);
+      attr(low,'opacity',smooth(Math.min(1,t/fadeMs,(holdMs-t)/fadeMs)));
+    } else {
+      const next=valleys[(index+1)%valleys.length];
+      glide(current.bottom,next.bottom,(t-holdMs)/glideMs);
+    }
+  }
   function spawnGhost(start) {
     const face=Math.random()<.5?-1:1;
     // Offset the punctuation so even the largest ghost can use the full sway range.
@@ -819,6 +856,7 @@ function setupChart() {
     }
     const phase=(nextBeat-now)/spawnMs;
     plot.style.setProperty('--pulse',(.5+.5*Math.cos(2*Math.PI*phase)).toFixed(4));
+    if(mode==='overview') tourValleys(now);
     for(let i=flying.length-1;i>=0;i--) {
       const g=flying[i], age=now-g.start, u=age*g.speed/(1000*g.rise);
       if(u>=1) {
@@ -844,6 +882,7 @@ function setupChart() {
     effectTarget=target;
     if(effectFrame) cancelAnimationFrame(effectFrame);
     nextBeat=null;
+    lastTourFrame=null;
     flying.length=0;
     stream.replaceChildren();
     plot.style.removeProperty('--pulse');
@@ -913,10 +952,27 @@ function setupChart() {
       }
     }
     attr(slider,'aria-valuetext',desc.join(', '));
-    const marker=active?.bottom && ((age!=null && age>=145) || mode==='replay');
+    const valley=mode==='overview' && valleys.find(s=>s.bottom===pos);
+    if(valley) placeCallout(valley);
+    const marker=valley || (active?.bottom && ((age!=null && age>=145) || mode==='replay'));
     attr(low,'visibility',marker?'visible':'hidden');
     sparks(age,phase);
     floatGhost(age);
+  }
+  function placeCallout(s) {
+    const y=interpolate(s.trace,s.bottom);
+    const origin='translate('+sx(s.bottom)+' '+sy(y)+')';
+    low.dataset.series=s.id;
+    attr(low,'transform',origin);
+    // Keep the label left of all visible dips, even as its leader changes.
+    const first=valleys.find(v=>visible.includes(v));
+    const offset=sx(first.bottom)-sx(s.bottom), width=224;
+    attr($('rect',low),'width',width);
+    attr($('rect',low),'x',offset-24-width);
+    attr($('text',low),'x',offset-24-width/2);
+    attr($('path',low),'d','M-5 -3 -17 -14 H'+(offset-26));
+    $('text',low).textContent=iterationLabel(s.bottom)+' · '+percent(y);
+    return origin;
   }
   function controls() {
     const moving=mode==='playing'||mode==='paused';
@@ -957,28 +1013,18 @@ function setupChart() {
       replay:visible.length===settings.length?local('Tap a button to replay its curve.','点按按钮可单独重播。'):local('Tap another setting to add its curve.','点按其他设置，叠加新曲线。')
     };
     $('#play-hint').textContent=reduced.matches && !empty?local('Tap to add curves.','点按按钮叠加曲线。'):hints[mode];
+    if(mode!=='overview' || reduced.matches) attr(low,'opacity',1);
     if(active) {
-      for(const el of [beacon,low,burst,$('#wash')])el.dataset.series=active.id;
+      for(const el of [beacon,burst,$('#wash')])el.dataset.series=active.id;
       attr(underlay,'d',active.d+' L'+sx(active.trace[active.trace.length-1][0])+' 189 H47 Z');
       if(active.bottom) {
-        const y=interpolate(active.trace,active.bottom);
         surgeInk.dataset.series=active.id;
         attr(surgeInk,'x1',sx(active.drop-24));
         attr(surgeInk,'x2',sx(active.drop-4));
         attr(strike,'d','M'+active.segment.map(([x,v])=>sx(x)+' '+sy(v)).join('L'));
-        const origin='translate('+sx(active.bottom)+' '+sy(y)+')';
-        attr(low,'transform',origin);
+        const origin=placeCallout(active);
         attr(burst,'transform',origin);
         attr(ghostOrigin,'transform',origin);
-        // Move the callout left of every visible dip so it never hides a prior trace.
-        const firstDip=Math.min(...visible.filter(s=>s.bottom).map(s=>s.bottom));
-        const offset=sx(firstDip)-sx(active.bottom);
-        const width=224;
-        attr($('rect',low),'width',width);
-        attr($('rect',low),'x',offset-24-width);
-        attr($('text',low),'x',offset-24-width/2);
-        attr($('path',low),'d','M-5 -3 -17 -14 H'+(offset-26));
-        $('text',low).textContent=iterationLabel(active.bottom)+' · '+percent(y);
       }
     } else underlay.removeAttribute('d');
     $('#fig1').dataset.mode=mode;
@@ -1046,7 +1092,9 @@ function setupChart() {
   compare.onclick=()=>{
     stopClock();
     visible=settings;
-    active=null;mode='overview';pos=483;
+    active=null;mode='overview';pos=valleys[0].bottom;
+    tourTime=0;inspection=null;
+    attr(low,'opacity',reduced.matches?1:0);
     refresh();
     status.textContent=slider.getAttribute('aria-valuetext');
   };
@@ -1058,16 +1106,25 @@ function setupChart() {
   };
   // Hover only inspects a finished graph. A deliberate drag or key press
   // leaves playback and inspects the complete trace at the selected iteration.
+  function inspect(x) {
+    draw(x);
+    if(mode!=='overview') return;
+    attr(low,'opacity',1);
+    const nearest=valleys.reduce((a,b)=>Math.abs(b.bottom-pos)<Math.abs(a.bottom-pos)?b:a);
+    tourTime=valleys.indexOf(nearest)*stopMs;
+    inspection={from:pos,to:nearest.bottom,ms:-1500};
+    lastTourFrame=null;
+  }
   slider.oninput=()=>{
     if(mode==='playing'||mode==='paused') {
       stopClock();mode='replay';controls();
     }
-    draw(Number(slider.value));
+    inspect(Number(slider.value));
   };
   slider.onpointermove=e=>{
     if(e.pointerType!=='mouse'||mode==='playing'||mode==='paused'||e.buttons) return;
     const r=$('#plot').getBoundingClientRect();
-    draw(Math.round(((e.clientX-r.left)*550/r.width-47)*600/485));
+    inspect(Math.round(((e.clientX-r.left)*550/r.width-47)*600/485));
   };
   // Temporary inspection never dismisses the valley label or its pulse.
   function restoreValley() {
