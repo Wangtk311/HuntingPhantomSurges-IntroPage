@@ -649,7 +649,7 @@ function setupChart() {
   let active=null, visible=[], mode='empty', pos=1;
   let elapsed=0, lastTime=null, frame=0;
 
-  const plungeMs=240, valleyHoldMs=400, ghostFadeMs=800;
+  const plungeMs=400, valleyHoldMs=400, ghostFadeMs=800;
   const cruise=.22, blendMs=180, brakeMs=1250, brakePower=1.5;
   // v(u) = cruise * (1 - u^1.5). Its integral fixes both the starting
   // iteration and the distance travelled, with no speed jump into the slowdown.
@@ -685,8 +685,9 @@ function setupChart() {
     if(ms<95) return {x:s.drop,phase:'hold',charge:1};
     ms-=95;
     if(ms<plungeMs) {
-      // Start at rest and reach maximum speed exactly at impact.
-      const distance=s.descent[s.descent.length-1][0]*Math.pow(ms/plungeMs,2.25);
+      // Cubic arc length keeps the tip near the shoulder at first. Its speed
+      // grows quadratically right up to the measured minimum.
+      const distance=s.descent[s.descent.length-1][0]*(ms/plungeMs)**3;
       return {x:interpolate(s.descent,distance),phase:'drop',charge:1};
     }
     ms-=plungeMs;
