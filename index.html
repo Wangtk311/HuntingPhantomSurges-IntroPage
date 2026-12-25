@@ -93,11 +93,29 @@ h2{font:700 clamp(30px,2.53vw,40px)/1.1 var(--serif);letter-spacing:-.022em}
 .place{left:20px;bottom:20px;gap:7px;letter-spacing:.015em;font-size:13px;font-weight:600;text-shadow:0 1px 6px #000}
 .zoom{border-radius:50%;right:15px;bottom:12px;width:39px;height:39px;justify-content:center;border:1px solid #ffffff89;background:#16304542;backdrop-filter:blur(8px)}
 @media(hover:hover){.portrait:hover img{transform:scale(1.026)}.portrait:hover .zoom{background:#15263799}}
-figure{margin-top:22px;border:1px solid var(--line);padding:20px 22px;border-radius:8px;min-width:0}
+#fig1{container-type:inline-size;margin-top:22px;scroll-margin-top:20px;--corner:8px}
+.surge-invite{
+ display:flex;align-items:center;justify-content:space-between;gap:2cqw;
+ border-radius:var(--corner) var(--corner) 0 0;overflow:hidden;
+ padding:6px 4cqw 6px 0;min-height:66px;
+ background:linear-gradient(108deg,#052a53,#005482 57%,#007973);
+ color:#fff;--accent:#ffde79;--ghost-mark:var(--accent);
+ font:700 clamp(16px,3.35cqw,22px)/1.25 var(--sans);text-align:center;
+}
+.surge-invite .invite-ghost:not(#plot){width:clamp(76px,17cqw,112px);height:auto;color:var(--accent);stroke:none}
+.surge-invite .invite-arrow:not(#plot){width:clamp(25px,5.8cqw,38px);height:auto;stroke-width:3.5;color:var(--accent);transform:scaleX(-1)}
+.invite-copy{text-wrap:balance}
+.invite-copy strong{font-weight:inherit;white-space:nowrap;color:var(--accent)}
+.invite-copy:lang(zh-CN){font-size:clamp(17.5px,4cqw,26px);line-height:1.4;letter-spacing:.02em}
+.invite-copy:lang(zh-CN) span{white-space:nowrap}
+@container (max-width:320px){
+ .surge-invite{font-size:15px;gap:1cqw;padding-right:3cqw}
+ .surge-invite .invite-ghost:not(#plot){width:21cqw}
+}
+figure{container-type:inline-size;border:1px solid var(--line);border-top:0;padding:20px 22px;border-radius:0 0 var(--corner) var(--corner);min-width:0}
 .fig-no{font:500 13px/1.5 var(--mono);color:var(--teal)}
 figcaption{gap:14px;font-size:clamp(16px,1.32vw,19px);font-weight:750;line-height:1.3;letter-spacing:-.02em}
 .fig-no{font-size:13px;letter-spacing:.04em;border-right:1px solid var(--line);padding-right:14px;white-space:nowrap}
-#fig1{container-type:inline-size;scroll-margin-top:20px}
 .play-help{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;line-height:1.35;color:var(--muted);margin:7px 0 5px}
 .plot-actions,.plot-actions button{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .plot-actions button{color:var(--teal);font-weight:700;min-height:38px}
@@ -280,7 +298,8 @@ pre{padding:20px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;
  .role{grid-column:2;grid-row:1}.email{grid-row:2}.profiles{grid-column:3;flex-direction:column;gap:0}
  .person+.person{border-top:1px solid var(--line)}.paper{padding:28px 0 0}
  .paper-heading{margin-bottom:16px;display:block}.paper-heading span{display:block;margin-top:8px;font-size:14px;line-height:1.45;text-wrap:pretty}
- figure{padding:15px 12px;border-radius:6px;margin-top:15px}
+ #fig1{margin-top:15px;--corner:6px}
+ figure{padding:15px 12px}
  .fig-no{padding-right:8px;font-size:12px}figcaption{gap:8px;font-size:16px}
  .axis,.chart-note{font-size:11px}#reading{font-size:12px}
  #reader{width:100vw;margin-left:-5vw;border-radius:0;border-inline:0;padding-block:6px;max-height:78svh}
@@ -373,7 +392,19 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <div class="summary">
           <p data-zh="在同一学习率下，星形网络的测试准确率一度跌至约 54%，而环形网络维持在约 97%。我们将训练看似收敛后，准确率突然下跌又恢复的现象称为「幽灵尖峰」。">At the same learning rate, test accuracy on a star network suddenly drops to about 54% while a ring stays near 97%. We call this sharp dip and recovery after apparent convergence a <em>phantom surge</em>.</p>
         </div>
-      <figure id="fig1">
+      <div id="fig1">
+        <p class="surge-invite">
+          <svg class="invite-ghost" viewBox="0 0 128 80" aria-hidden="true">
+            <path d="M-6 54C23 63 50 36 34 32C15 28 14 67 63 51" stroke="#a3e9ec" stroke-width="2" stroke-dasharray="4 6"/>
+            <path d="M52 7Q53 17 61 17Q53 18 52 27Q51 18 43 17Q51 17 52 7ZM116 49Q116 56 123 57Q116 58 116 65Q115 58 109 57Q115 56 116 49Z" fill="currentColor"/>
+            <use href="#ghost-art" x="83" y="41"/>
+          </svg>
+          <span class="invite-copy"><span data-zh="试一试亲手触发">Try triggering a </span><strong data-zh="幽灵般的尖峰">phantom surge</strong><span data-zh=""> yourself!</span></span>
+          <svg class="invite-arrow" viewBox="0 0 44 44" aria-hidden="true">
+            <path d="M4 7c16-6 35 4 27 29M21 25l10 12 10-12"/>
+          </svg>
+        </p>
+      <figure>
         <figcaption><span class="fig-no" data-zh="图 1">FIG. 1</span><span data-zh="不同网络拓扑下的测试准确率">Test accuracy by topology</span></figcaption>
         <div class="play-help">
           <span id="play-hint">Start with Ring, then add curves.</span>
@@ -407,7 +438,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
                   <path d="M207 143H249" stroke-width="16"/>
                   <path d="M148 120h15m128 0h15" stroke="#ec9b8a"/>
                 </g>
-                <g transform="translate(163 12) rotate(21)" fill="#be432d">
+                <g transform="translate(163 12) rotate(21)" fill="var(--ghost-mark,#be432d)">
                   <rect x="-2" y="-10" width="4" height="15" rx="2"/><circle cy="11" r="2.3"/>
                 </g>
               </g>
@@ -454,6 +485,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
         <div class="sr" id="play-status" role="status"></div>
         <p class="chart-note" data-zh="数值由图 1 估算。动画变速播放，横轴为训练迭代次数。">Values estimated from Fig. 1. Playback speed varies with the curve.</p>
       </figure>
+      </div>
         <div class="summary">
           <p data-zh="我们用梯度对齐因子衡量每个客户端的梯度跟踪量在全局梯度方向上的投影，进而估计有效学习率。对于确定性 AB-GT，在论文假设下，我们推导了与网络拓扑有关的局部稳定性充分条件。">A client’s gradient tracker can amplify its step along the global gradient. We use the gradient alignment factor to estimate that effective learning rate. For deterministic AB-GT, we derive a topology-dependent sufficient con&shy;dition for local stability.</p>
         </div>
