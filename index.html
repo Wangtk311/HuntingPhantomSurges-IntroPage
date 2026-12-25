@@ -802,8 +802,17 @@ function setupChart() {
   let effectFrame=0, nextBeat=null, effectTarget=null, inView=true;
   const valleys=settings.filter(s=>s.bottom).sort((a,b)=>a.bottom-b.bottom);
   const stopMs=2*spawnMs, glideMs=460, fadeMs=240;
+  const holdMs=stopMs-glideMs, peakMs=holdMs-fadeMs-spawnMs;
   let tourTime=0, lastTourFrame=null, inspection=null;
   const smooth=u=>u*u*(3-2*u);
+  function comparisonPulse() {
+    // Start faint on arrival. Fit two full peaks before the label fades
+    // (300 ms and 1300 ms), one ghost interval apart.
+    const t=tourTime%spawnMs;
+    const pulse=smooth(t<peakMs ? t/peakMs : (spawnMs-t)/(spawnMs-peakMs));
+    // Ease back to the faintest point when a manual inspection ends.
+    return inspection && inspection.ms>0 ? pulse*smooth(1-inspection.ms/glideMs) : pulse;
+  }
   function glide(from,to,u) {
     attr(low,'opacity',0);
     draw(from+(to-from)*smooth(u));
@@ -811,24 +820,23 @@ function setupChart() {
   function tourValleys(now) {
     const dt=lastTourFrame===null?0:now-lastTourFrame;
     lastTourFrame=now;
+    tourTime=(tourTime+dt)%(stopMs*valleys.length);
     if(inspection) {
       // Let a drag or keyboard inspection finish before rejoining the tour.
       if(slider.matches(':active, :focus-visible')) return;
       inspection.ms+=dt;
       if(inspection.ms<=0) return;
-      if(inspection.from===inspection.to) {
-        // The selected valley is already labelled. Keep its label at full opacity.
-        tourTime+=fadeMs;
-      } else if(inspection.ms<glideMs) {
+      if(inspection.from!==inspection.to && inspection.ms<glideMs) {
         glide(inspection.from,inspection.to,inspection.ms/glideMs);
         return;
       }
+      tourTime=inspection.index*stopMs;
+      // A manually selected valley already has a visible label.
+      if(inspection.from===inspection.to) tourTime+=fadeMs;
       inspection=null;
-    } else {
-      tourTime=(tourTime+dt)%(stopMs*valleys.length);
     }
     const index=Math.floor(tourTime/stopMs), t=tourTime%stopMs;
-    const current=valleys[index], holdMs=stopMs-glideMs;
+    const current=valleys[index];
     if(t<holdMs) {
       if(pos!==current.bottom) draw(current.bottom);
       attr(low,'opacity',smooth(Math.min(1,t/fadeMs,(holdMs-t)/fadeMs)));
@@ -854,9 +862,9 @@ function setupChart() {
       if(mode==='overview') spawnGhost(start);
       nextBeat=start+spawnMs;
     }
-    const phase=(nextBeat-now)/spawnMs;
-    plot.style.setProperty('--pulse',(.5+.5*Math.cos(2*Math.PI*phase)).toFixed(4));
     if(mode==='overview') tourValleys(now);
+    const pulse=mode==='overview' ? comparisonPulse() : .5+.5*Math.cos(2*Math.PI*(nextBeat-now)/spawnMs);
+    plot.style.setProperty('--pulse',pulse.toFixed(4));
     for(let i=flying.length-1;i>=0;i--) {
       const g=flying[i], age=now-g.start, u=age*g.speed/(1000*g.rise);
       if(u>=1) {
@@ -885,7 +893,8 @@ function setupChart() {
     lastTourFrame=null;
     flying.length=0;
     stream.replaceChildren();
-    plot.style.removeProperty('--pulse');
+    if(target==='all') plot.style.setProperty('--pulse',comparisonPulse().toFixed(4));
+    else plot.style.removeProperty('--pulse');
     plot.classList.toggle('breathing',!!target);
     for(const s of settings) {
       if(!s.pulse) continue;
@@ -1111,9 +1120,7 @@ function setupChart() {
     if(mode!=='overview') return;
     attr(low,'opacity',1);
     const nearest=valleys.reduce((a,b)=>Math.abs(b.bottom-pos)<Math.abs(a.bottom-pos)?b:a);
-    tourTime=valleys.indexOf(nearest)*stopMs;
-    inspection={from:pos,to:nearest.bottom,ms:-1500};
-    lastTourFrame=null;
+    inspection={from:pos,to:nearest.bottom,index:valleys.indexOf(nearest),ms:-1500};
   }
   slider.oninput=()=>{
     if(mode==='playing'||mode==='paused') {
