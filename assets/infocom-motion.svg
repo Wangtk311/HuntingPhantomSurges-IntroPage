@@ -299,9 +299,55 @@
  </g>
 </g>
 
-<g transform="translate(767.322 172.905) scale(.196)">
+<!-- The shoulder drives the arm, grip, handle and lens together.
+     Only the scene seen through the lens counter-rotates. -->
+<g id="loupe">
+  <animateTransform attributeName="transform" type="rotate" values="2 932.354 318.925;-24 932.354 318.925;2 932.354 318.925" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
+  <g transform="translate(767.322 172.905) scale(0.196)">
+   <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(350 395) rotate(45)">
+  <rect x="227" y="-37" width="363" height="74" rx="36" fill="#165589"/>
+  <path d="M280 -18H465" stroke="#3379a0" fill="none" stroke-width="8"/>
+  <rect x="225" y="-52" width="61" height="104" rx="12" fill="#71e2eb"/>
+  <path d="M266 -33V30" stroke="#c9fbff" stroke-width="7" fill="none"/>
+ </g>
+    <g id="arm">
+      <path d="M868 772 Q835 778 805 779
+        C766 781 730 777 703 760
+        L704 692
+        C729 688 753 695 788.95 702.97
+        Q830 711 868 700"/>
+      <path stroke="none" fill="#e6f2fc" d="M716 742 Q758 764 826 759 L835 770 Q760 780 713 758Z"/>
+    </g>
+    <g id="paw-on-handle">
+  <path d="M728 717 C741 738 721 768 697 775 C664 786 635 764 636 735 C637 706 668 678 695 682 C716 685 724 697 718 710 Q724 710 728 717Z"/>
+ </g>
+   </g>
+  </g>
+  <g clip-path="url(#lens)">
+    <g transform="translate(835.922 250.325) scale(1.46) translate(-835.922 -250.325)">
+      <g id="sample">
+        <animateTransform attributeName="transform" type="rotate" values="-2 932.354 318.925;24 932.354 318.925;-2 932.354 318.925" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
+        <use xlink:href="#weave"/>
+      </g>
+    </g>
+    <circle cx="835.922" cy="250.325" r="44.688" fill="#c5f3ff" opacity=".105"/>
+  </g>
+  <g transform="translate(835.922 250.325)" fill="none">
+    <path d="M-14.247,-30.553 A33.712 33.712 0 0 0 -29.195,-16.856" stroke="white" stroke-width="2.156" opacity="0.78"/>
+    <path d="M29.195,16.856 A33.712 33.712 0 0 0 32.848,7.584" stroke="white" stroke-width="1.568" opacity="0.42"/>
+    <circle r="44.688" stroke="#041e3a" stroke-width="10.976"/>
+    <circle r="44.688" stroke="#77eaf0" stroke-width="6.272"/>
+    <path d="M-25.632,-36.606 A44.688 44.688 0 0 0 -37.898,-23.681" stroke="white" stroke-width="2.156" opacity="1"/>
+  </g>
+</g>
+
+<!-- The stationary cheek and belly cover the base of the swinging arm. -->
+<g transform="translate(767.322 172.905) scale(0.196)">
 <defs>
- <path id="outline" d="M788.95 702.97
+ <path id="outline" d="M841.44 722.62 Q813.98 715.19 788.95 702.97
   C684.02 651.63 624.77 560.11 635.23 440.57
   C641.94 363.86 678.79 309.87 752.5 259.1
   C764.31 192.88 816.08 106.06 844.84 98.54
@@ -314,9 +360,7 @@
   C1265 894 1200 988 1087 985
   C1003 985 938 990 863 975
   C782 959 746 874 805 779
-  C766 781 730 777 703 760
-  L704 692
-  C729 688 753 695 788.95 702.97Z"/>
+  L810 771"/>
  <clipPath id="bodyClip"><use xlink:href="#outline"/></clipPath>
 </defs>
 <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
@@ -328,11 +372,10 @@
  <use xlink:href="#outline"/>
  <g clip-path="url(#bodyClip)">
   <path fill="#ecf6ff" stroke="none" d="M1380.05 486.66 C1359.37 608.32 1272.18 687.02 1153.52 723.82 Q1238 889 1148 944 C1058 982 853 962 797 914 Q826 1017 1119 1017 L1296 972 L1460 490 L1397 380Z"/>
-  <path fill="#e6f2fc" stroke="none" d="M721 743 Q758 764 812 759 L804 786 L710 773Z"/>
   <path fill="#91bde6" stroke-width="11" d="M727.14 271.34 L731.08 274.76 C791.74 327.24 913.22 292.23 1006.76 244.2 C1090.54 307.75 1239.96 366.46 1308.81 325.3 L1313.28 322.63 1412.32 -8.41 686.1 -71.95Z"/>
  </g>
  <use xlink:href="#outline" fill="none"/>
- <path d="M788.95 702.97 Q813.98 715.19 841.44 722.62 M805 779 L810 771 M1177.46 736.96 L1161 741.54" stroke-width="12" fill="none"/>
+ <path d="M1177.46 736.96 L1161 741.54" stroke-width="12" fill="none"/>
  <!-- Head outline, forehead part, eyes and mouth use a common tilt. -->
  <g id="face" transform="translate(988.11 457.39) rotate(5)">
   <path d="M-91 -103 Q-108 -105 -125 -92" stroke="#102036" stroke-width="11" fill="none"/>
@@ -366,51 +409,6 @@
   <path d="M-55 -29 C-56 -104 59 -100 57 -35 C55 6 -1 5 -1 35" fill="none" stroke="#ffab64" stroke-width="37"/>
  </g>
 </g>
-</g>
-
-<!-- The handle and lens move as a unit. Cancel the rotation *inside*
-     the lens to resample the original network under its current centre. -->
-<g id="loupe">
-  <animateTransform attributeName="transform" type="rotate" values="2 901.386 315.585;-24 901.386 315.585;2 901.386 315.585" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
-      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
-  <g transform="translate(767.322 172.905) scale(.196)">
-   <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(350 395) rotate(45)">
-  <rect x="227" y="-37" width="363" height="74" rx="36" fill="#165589"/>
-  <path d="M280 -18H465" stroke="#3379a0" fill="none" stroke-width="8"/>
-  <rect x="225" y="-52" width="61" height="104" rx="12" fill="#71e2eb"/>
-  <path d="M266 -33V30" stroke="#c9fbff" stroke-width="7" fill="none"/>
- </g>
-   </g>
-  </g>
-  <g clip-path="url(#lens)">
-    <g transform="translate(835.922 250.325) scale(1.46) translate(-835.922 -250.325)">
-      <g id="sample">
-        <animateTransform attributeName="transform" type="rotate" values="-2 901.386 315.585;24 901.386 315.585;-2 901.386 315.585" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
-      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
-        <use xlink:href="#weave"/>
-      </g>
-    </g>
-    <circle cx="835.922" cy="250.325" r="44.688" fill="#c5f3ff" opacity=".105"/>
-  </g>
-  <g transform="translate(835.922 250.325)" fill="none">
-    <path d="M-14.247,-30.553 A33.712 33.712 0 0 0 -29.195,-16.856" stroke="white" stroke-width="2.156" opacity="0.78"/>
-    <path d="M29.195,16.856 A33.712 33.712 0 0 0 32.848,7.584" stroke="white" stroke-width="1.568" opacity="0.42"/>
-    <circle r="44.688" stroke="#041e3a" stroke-width="10.976"/>
-    <circle r="44.688" stroke="#77eaf0" stroke-width="6.272"/>
-    <path d="M-25.632,-36.606 A44.688 44.688 0 0 0 -37.898,-23.681" stroke="white" stroke-width="2.156" opacity="1"/>
-  </g>
-</g>
-<g transform="translate(767.322 172.905) scale(.196)">
- <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-  <g id="wrist">
-    <animateTransform attributeName="transform" type="rotate" values="0.5 705 728;-6 705 728;0.5 705 728" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
-      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
-    <g id="paw-on-handle">
-  <path d="M728 717 C741 738 721 768 697 775 C664 786 635 764 636 735 C637 706 668 678 695 682 C716 685 724 697 718 710 Q724 710 728 717Z"/>
- </g>
-  </g>
- </g>
 </g>
 
 <!-- The exclamation mark floats with the ghost on an independent cycle. -->
