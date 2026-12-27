@@ -358,10 +358,11 @@
   </g>
 </g>
 
-<!-- The stationary cheek and belly cover the base of the swinging arm. -->
+<!-- Head and question mark follow the loupe on the same clock. The seated
+     body and the paw resting on the cheek stay steady. -->
 <g transform="translate(767.322 172.905) scale(0.196)">
-<defs>
- <path id="outline" d="M841.44 722.62 Q813.98 715.19 788.95 702.97
+ <defs>
+  <path id="head-outline" d="M841.44 722.62 Q813.98 715.19 788.95 702.97
   C684.02 651.63 624.77 560.11 635.23 440.57
   C641.94 363.86 678.79 309.87 752.5 259.1
   C764.31 192.88 816.08 106.06 844.84 98.54
@@ -370,28 +371,36 @@
   C1141.98 178.74 1211.05 123.55 1227.38 132
   C1252.41 144.23 1290.3 238.9 1290.44 306.16
   C1354.21 368.96 1381.12 428.53 1374.41 505.24
-  C1363.95 624.78 1289.71 704.62 1177.46 736.96
+  C1363.95 624.78 1289.71 704.62 1177.46 736.96 L1161 741.54"/>
+  <path id="torso-outline" d="M1159 705 L1177.46 736.96
   C1265 894 1200 988 1087 985
   C1003 985 938 990 863 975
-  C782 959 746 874 805 779
-  L810 771"/>
- <clipPath id="bodyClip"><use xlink:href="#outline"/></clipPath>
-</defs>
-<g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
- <!-- The short blue tail is behind the seated body. -->
- <g id="short-blue-tail">
+  C782 959 746 874 805 779 L810 771"/>
+  <clipPath id="head-clip"><use xlink:href="#head-outline"/></clipPath>
+  <clipPath id="torso-clip"><use xlink:href="#torso-outline"/></clipPath>
+  <g id="cool-edge"><path fill="#ecf6ff" stroke="none" d="M1380.05 486.66 C1359.37 608.32 1272.18 687.02 1153.52 723.82 Q1238 889 1148 944 C1058 982 853 962 797 914 Q826 1017 1119 1017 L1296 972 L1460 490 L1397 380Z"/></g>
+ </defs>
+ <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+  <g id="short-blue-tail">
   <path fill="#91bde6" d="M1178 900 C1248 888 1280 882 1326 827 C1355 791 1404 808 1401 849 C1398 905 1294 971 1192 950Z"/>
   <path fill="#75a7d5" stroke="none" d="M1211 932 C1281 936 1363 888 1395 843 C1398 889 1300 958 1209 946Z"/>
  </g>
- <use xlink:href="#outline"/>
- <g clip-path="url(#bodyClip)">
-  <path fill="#ecf6ff" stroke="none" d="M1380.05 486.66 C1359.37 608.32 1272.18 687.02 1153.52 723.82 Q1238 889 1148 944 C1058 982 853 962 797 914 Q826 1017 1119 1017 L1296 972 L1460 490 L1397 380Z"/>
-  <path fill="#91bde6" stroke-width="11" d="M727.14 271.34 L731.08 274.76 C791.74 327.24 913.22 292.23 1006.76 244.2 C1090.54 307.75 1239.96 366.46 1308.81 325.3 L1313.28 322.63 1412.32 -8.41 686.1 -71.95Z"/>
- </g>
- <use xlink:href="#outline" fill="none"/>
- <path d="M1177.46 736.96 L1161 741.54" stroke-width="12" fill="none"/>
- <!-- Head outline, forehead part, eyes and mouth use a common tilt. -->
- <g id="face" transform="translate(988.11 457.39) rotate(5)">
+  <g id="torso">
+   <path stroke="none" d="M810 771 L841 695 L1159 705 L1159 750 L810 799Z"/>
+   <use xlink:href="#torso-outline" stroke="none"/>
+   <use xlink:href="#cool-edge" clip-path="url(#torso-clip)"/>
+   <use xlink:href="#torso-outline" fill="none"/>
+  </g>
+  <g id="head-sway">
+   <animateTransform attributeName="transform" type="rotate" values="2.2 1000 732;-2.2 1000 732;2.2 1000 732" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
+   <use xlink:href="#head-outline" stroke="none"/>
+   <g clip-path="url(#head-clip)">
+    <use xlink:href="#cool-edge"/>
+    <path fill="#91bde6" stroke-width="11" d="M727.14 271.34 L731.08 274.76 C791.74 327.24 913.22 292.23 1006.76 244.2 C1090.54 307.75 1239.96 366.46 1308.81 325.3 L1313.28 322.63 1412.32 -8.41 686.1 -71.95Z"/>
+   </g>
+   <use xlink:href="#head-outline" fill="none"/>
+   <g id="face" transform="translate(988.11 457.39) rotate(5)">
   <path d="M-91 -103 Q-108 -105 -125 -92" stroke="#102036" stroke-width="11" fill="none"/>
   <ellipse cx="-108" cy="0" rx="38.5" ry="39.5" stroke="none" fill="#0b1b30"/>
   <circle cx="-114" cy="-13" r="15.59" fill="#fff" stroke="none"/>
@@ -408,21 +417,20 @@
    <path d="M-46 62 C-39 80 -6 78 0 57 C6 78 39 80 46 62" stroke-width="11" fill="none"/>
   </g>
  </g>
- <!-- One arm lifts from the right side of the torso. -->
- <g id="paw-at-cheek">
-  <path d="M1112 761 C1100 711 1063 671 1028 678 C988 685 983 736 1019 752 Q1028 794 1059 810" fill="#fff"/>
- </g>
- <!-- Two separate feet rest at the same level. -->
- <g id="feet">
-  <path d="M807 951 C801 902 819 867 849 869 C882 870 902 917 896 962 C889 1015 814 1016 807 951Z"/>
-  <path d="M1016 951 C1019 907 1041 868 1073 875 C1109 882 1111 927 1101 962 C1084 1024 1012 1014 1016 951Z"/>
- </g>
- <g id="question" transform="translate(1400 186) rotate(16)">
+   <g id="question" transform="translate(1400 186) rotate(16)">
   <path d="M-55 -29 C-56 -104 59 -100 57 -35 C55 6 -1 5 -1 35" fill="none" stroke="#041e3a" stroke-width="61"/>
   <circle cx="-1" cy="105" r="24.5" stroke="#041e3a" stroke-width="12" fill="#ffab64"/>
   <path d="M-55 -29 C-56 -104 59 -100 57 -35 C55 6 -1 5 -1 35" fill="none" stroke="#ffab64" stroke-width="37"/>
  </g>
-</g>
+  </g>
+  <g id="paw-at-cheek">
+  <path d="M1112 761 C1100 711 1063 671 1028 678 C988 685 983 736 1019 752 Q1028 794 1059 810" fill="#fff"/>
+ </g>
+  <g id="feet">
+  <path d="M807 951 C801 902 819 867 849 869 C882 870 902 917 896 962 C889 1015 814 1016 807 951Z"/>
+  <path d="M1016 951 C1019 907 1041 868 1073 875 C1109 882 1111 927 1101 962 C1084 1024 1012 1014 1016 951Z"/>
+ </g>
+ </g>
 </g>
 
 <!-- The exclamation mark floats with the ghost on an independent cycle. -->
