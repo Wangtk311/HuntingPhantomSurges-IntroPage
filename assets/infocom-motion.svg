@@ -381,10 +381,15 @@
   <g id="cool-edge"><path fill="#ecf6ff" stroke="none" d="M1380.05 486.66 C1359.37 608.32 1272.18 687.02 1153.52 723.82 Q1238 889 1148 944 C1058 982 853 962 797 914 Q826 1017 1119 1017 L1296 972 L1460 490 L1397 380Z"/></g>
  </defs>
  <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-  <g id="short-blue-tail">
+  <!-- Keep the root behind the haunch. The tip settles just after the arm. -->
+  <g id="tail-sway">
+   <animateTransform attributeName="transform" type="rotate" values="6 1182 923;-8 1182 923;6 1182 923" begin="-0.25s" dur="2.7s" repeatCount="indefinite" calcMode="spline"
+      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
+   <g id="short-blue-tail">
   <path fill="#91bde6" d="M1178 900 C1248 888 1280 882 1326 827 C1355 791 1404 808 1401 849 C1398 905 1294 971 1192 950Z"/>
   <path fill="#75a7d5" stroke="none" d="M1211 932 C1281 936 1363 888 1395 843 C1398 889 1300 958 1209 946Z"/>
  </g>
+  </g>
   <g id="torso">
    <path stroke="none" d="M810 771 L841 695 L1159 705 L1159 750 L810 799Z"/>
    <use xlink:href="#torso-outline" stroke="none"/>
@@ -392,7 +397,7 @@
    <use xlink:href="#torso-outline" fill="none"/>
   </g>
   <g id="head-sway">
-   <animateTransform attributeName="transform" type="rotate" values="2.2 1000 732;-2.2 1000 732;2.2 1000 732" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+   <animateTransform attributeName="transform" type="rotate" values="4.2 1000 732;-0.2 1000 732;4.2 1000 732" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
       keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
    <use xlink:href="#head-outline" stroke="none"/>
    <g clip-path="url(#head-clip)">
