@@ -358,8 +358,7 @@
   </g>
 </g>
 
-<!-- Head and question mark follow the loupe on the same clock. The seated
-     body and the paw resting on the cheek stay steady. -->
+<!-- The question mark follows the head around the same pivot, 0.54 s later. -->
 <g transform="translate(767.322 172.905) scale(0.196)">
  <defs>
   <path id="head-outline" d="M841.44 722.62 Q813.98 715.19 788.95 702.97
@@ -422,6 +421,10 @@
    <path d="M-46 62 C-39 80 -6 78 0 57 C6 78 39 80 46 62" stroke-width="11" fill="none"/>
   </g>
  </g>
+  </g>
+  <g id="question-sway">
+   <animateTransform attributeName="transform" type="rotate" values="4.2 1000 732;-0.2 1000 732;4.2 1000 732" begin="-5.34s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+      keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
    <g id="question" transform="translate(1400 186) rotate(16)">
   <path d="M-55 -29 C-56 -104 59 -100 57 -35 C55 6 -1 5 -1 35" fill="none" stroke="#041e3a" stroke-width="61"/>
   <circle cx="-1" cy="105" r="24.5" stroke="#041e3a" stroke-width="12" fill="#ffab64"/>
@@ -438,7 +441,7 @@
  </g>
 </g>
 
-<!-- The exclamation mark floats with the ghost on an independent cycle. -->
+<!-- The exclamation mark follows the same vertical path 0.36 s later. -->
 <g id="ghost">
   <animateTransform attributeName="transform" type="translate" values="0 0;0 -11;0 0;0 11;0 0"
     dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1"
@@ -457,6 +460,13 @@
     <path stroke-width="10" d="M149 222C150 248 159 274 174 274C188 274 191 248 189 218M261 218C258 243 261 274 275 274C289 274 299 245 301 222"/>
     <g stroke="none" fill="#092a49"><ellipse cx="185" cy="94" rx="10.3" ry="13.5"/><ellipse cx="267" cy="94" rx="10.3" ry="13.5"/></g>
     <path stroke-width="13.5" d="M207 143H249"/>
+  </g>
+</g>
+<g id="exclamation-float">
+  <animateTransform attributeName="transform" type="translate" values="0 0;0 -11;0 0;0 11;0 0"
+    begin="-3.24s" dur="3.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1"
+    keySplines=".333 .524 .667 1;.333 0 .667 .476;.333 .524 .667 1;.333 0 .667 .476"/>
+  <g transform="translate(655.7228 269.371) scale(.2964)" stroke="#092a49" stroke-width="10.3" fill="#fcfeff">
     <g transform="translate(-10 45) rotate(-16)" fill="#ffab64">
       <path d="M-18.5335 -55.7165C-18.5335 -65.9523 -10.2358 -74.25 0 -74.25C10.2358 -74.25 18.5335 -65.9523 18.5335 -55.7165L16.2335 15.0165C16.2335 23.982 8.9655 31.25 0 31.25C-8.9655 31.25 -16.2335 23.982 -16.2335 15.0165Z"/>
       <circle cy="67.1165" r="17.3835"/>
