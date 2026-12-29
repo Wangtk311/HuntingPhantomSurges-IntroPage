@@ -366,7 +366,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
           <img class="art" src="assets/infocom-art.webp" width="1700" height="663" alt="">
         </picture>
         <div class="conf"><img src="assets/infocom.svg" width="1344" height="190" alt="IEEE INFOCOM"> 2027</div>
-        <h1 id="title"><span data-zh="追踪">Hunting </span><em data-zh="幽灵尖峰：">Phantom Surges:</em>
+        <h1 id="title"><span data-zh="追猎">Hunting </span><em data-zh="幽灵尖峰：">Phantom Surges:</em>
           <span class="subtitle" data-zh="迈向去中心化联邦学习的稳定训练">Toward Stable Training in Decentralized Federated Learning</span>
         </h1>
         <div class="byline">
@@ -1168,7 +1168,7 @@ const refreshChart=setupChart();
 const englishCopy = new Map($$('[data-zh]').map(el=>[el, Array.from(el.childNodes)]));
 function setLanguage(code) {
   document.documentElement.lang=code;
-  document.title = local('Hunting Phantom Surges · IEEE INFOCOM 2027','追踪幽灵尖峰：迈向去中心化联邦学习的稳定训练 · IEEE INFOCOM 2027');
+  document.title = local('Hunting Phantom Surges · IEEE INFOCOM 2027','追猎幽灵尖峰：迈向去中心化联邦学习的稳定训练 · IEEE INFOCOM 2027');
   $('nav').setAttribute('aria-label',local('Sections','页面导航'));
   $('#plot').setAttribute('aria-label',local('Average test accuracy versus training iteration','平均测试准确率随训练迭代次数的变化'));
   $('#viewer').setAttribute('aria-label',local('Graduation portrait at Tongji University','同济大学毕业照'));
@@ -1183,7 +1183,7 @@ function setLanguage(code) {
   $('#photo').setAttribute('aria-label',local('View full photo at Tongji University','查看同济大学校园照'));
   $('#reader').setAttribute('aria-label',local('One-page paper preview','论文预览，共一页'));
   $('#play-status').textContent='';
-  $('.pdf-page').setAttribute('aria-label',local('Hunting Phantom Surges · First-page preview','追踪幽灵尖峰 · 论文首页预览'));
+  $('.pdf-page').setAttribute('aria-label',local('Hunting Phantom Surges · First-page preview','追猎幽灵尖峰 · 论文首页预览'));
   $$('.dismiss').forEach(el=>el.setAttribute('aria-label',local('Close','关闭')));
   $$('.copy').forEach(el=>{
     const name=$('h3',el.closest('.person')).textContent;
