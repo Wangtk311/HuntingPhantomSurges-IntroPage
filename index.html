@@ -95,7 +95,7 @@ h2{font:700 clamp(30px,2.53vw,40px)/1.1 var(--serif);letter-spacing:-.022em}
 @media(hover:hover){.portrait:hover img{transform:scale(1.026)}.portrait:hover .zoom{background:#15263799}}
 #fig1{container-type:inline-size;margin-top:22px;scroll-margin-top:20px;--corner:8px}
 .surge-invite{
- display:flex;align-items:center;justify-content:space-between;gap:2cqw;
+ display:flex;align-items:center;gap:2cqw;
  border-radius:var(--corner) var(--corner) 0 0;overflow:hidden;
  padding:6px 4cqw 6px 0;min-height:66px;
  background:linear-gradient(108deg,#052a53,#005482 57%,#007973);
@@ -103,8 +103,7 @@ h2{font:700 clamp(30px,2.53vw,40px)/1.1 var(--serif);letter-spacing:-.022em}
  font:700 clamp(16px,3.35cqw,22px)/1.25 var(--sans);text-align:center;
 }
 .surge-invite .invite-ghost:not(#plot){width:clamp(76px,17cqw,112px);height:auto;color:var(--accent);stroke:none}
-.surge-invite .invite-arrow:not(#plot){width:clamp(25px,5.8cqw,38px);height:auto;stroke-width:3.5;color:var(--accent);transform:scaleX(-1)}
-.invite-copy{text-wrap:balance}
+.invite-copy{flex:1;text-wrap:balance}
 .invite-copy strong{font-weight:inherit;white-space:nowrap;color:var(--accent)}
 .invite-copy:lang(zh-CN){font-size:clamp(17.5px,4cqw,26px);line-height:1.4;letter-spacing:.02em}
 .invite-copy:lang(zh-CN) span{white-space:nowrap}
@@ -402,10 +401,7 @@ html:lang(zh-CN) .subtitle{font-family:inherit;letter-spacing:0;line-height:1.4}
             <path d="M52 7Q53 17 61 17Q53 18 52 27Q51 18 43 17Q51 17 52 7ZM116 49Q116 56 123 57Q116 58 116 65Q115 58 109 57Q115 56 116 49Z" fill="currentColor"/>
             <use href="#ghost-art" x="83" y="41"/>
           </svg>
-          <span class="invite-copy"><span data-zh="试一试亲手触发">Try triggering a </span><strong data-zh="幽灵般的尖峰">phantom surge</strong><span data-zh=""> yourself!</span></span>
-          <svg class="invite-arrow" viewBox="0 0 44 44" aria-hidden="true">
-            <path d="M4 7c16-6 35 4 27 29M21 25l10 12 10-12"/>
-          </svg>
+          <span class="invite-copy"><span data-zh="试着亲眼观察">Try observing a </span><strong data-zh="幽灵般的尖峰">phantom surge</strong><span data-zh="！"> yourself!</span></span>
         </p>
       <figure>
         <figcaption><span class="fig-no" data-zh="图 1">FIG. 1</span><span data-zh="不同网络拓扑下的测试准确率">Test accuracy by topology</span></figcaption>
