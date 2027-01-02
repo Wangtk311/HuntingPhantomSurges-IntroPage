@@ -316,7 +316,7 @@
 <!-- The shoulder drives the arm, grip, handle and lens together.
      Only the scene seen through the lens counter-rotates. -->
 <g id="loupe">
-  <animateTransform attributeName="transform" type="rotate" values="2 932.354 318.925;-24 932.354 318.925;2 932.354 318.925" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+  <animateTransform attributeName="transform" type="rotate" values="2 932.354 318.925;-18 932.354 318.925;2 932.354 318.925" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
       keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
   <g transform="translate(767.322 172.905) scale(0.196)">
    <g stroke="#041e3a" stroke-width="12" fill="#ffffff" stroke-linecap="round" stroke-linejoin="round">
@@ -342,7 +342,7 @@
   <g clip-path="url(#lens)">
     <g transform="translate(835.922 250.325) scale(1.46) translate(-835.922 -250.325)">
       <g id="sample">
-        <animateTransform attributeName="transform" type="rotate" values="-2 932.354 318.925;24 932.354 318.925;-2 932.354 318.925" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
+        <animateTransform attributeName="transform" type="rotate" values="-2 932.354 318.925;18 932.354 318.925;-2 932.354 318.925" begin="-0.48s" dur="5.4s" repeatCount="indefinite" calcMode="spline"
       keyTimes="0;.5;1" keySplines=".3642 0 .6358 1;.3642 0 .6358 1"/>
         <use xlink:href="#weave"/>
       </g>
